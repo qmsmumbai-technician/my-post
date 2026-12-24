@@ -71,10 +71,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),4000)};
 const mem={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
 
-// Invite link: ...?c=<person id>. Remember it until sign-in is done.
+// Personal invite: ...?i=<code>, works once. Old links: ...?c=<person id>. Remember it until sign-in is done.
 const url=new URL(location.href),code=url.searchParams.get('c');
 if(code&&/^[A-Za-z0-9]{10,128}$/.test(code))mem.set('mp_invite',code);
-if(code){url.searchParams.delete('c');history.replaceState(null,'',url)}
+const one=url.searchParams.get('i');
+if(one&&/^[A-Za-z0-9]{10,64}$/.test(one))mem.set('mp_code',one);
+if(code||one){url.searchParams.delete('c');url.searchParams.delete('i');history.replaceState(null,'',url)}
 const HOME=location.origin+location.pathname.replace(/index\.html$/,'');
 
 let A,F,auth,db;
@@ -94,7 +96,7 @@ const TAGS=[['pri','Private'],['pro','Professional'],['both','Both']];
 const chip=s=>`<span class="tag t${s}">${SP[s][0]}</span>`;
 const FOREVER=new Date('2100-01-01T00:00:00Z').getTime();
 
-let me=null,links=[],inbox=[],mine=[],tags={},ready={},scr='home',who=null,fil='all',kind='text',draft=null,guest=null,accept=null,stops=[],warn='',inst=null,busy=false;
+let me=null,links=[],inbox=[],mine=[],tags={},ready={},scr='home',who=null,fil='all',kind='text',draft=null,guest=null,accept=null,stops=[],warn='',inst=null,busy=false,invTag='pri',deadLink=false,news=JSON.parse(mem.get('mp_news')||'[]');const handled=new Set();
 const seenNow=new Set(),killed=new Set();
 const other=l=>l.u.find(x=>x!==me.uid);
 const P=l=>{const id=other(l);return{id,name:l.n?.[id]||'Friend',photo:l.p?.[id]||'',l}};
@@ -115,20 +117,22 @@ const loc=d=>{d=new Date(d);return new Date(d-d.getTimezoneOffset()*6e4).toISOSt
 const fmt=d=>new Date(d).toLocaleString('en-IN',{day:'numeric',month:'short',year:new Date(d).getFullYear()===new Date().getFullYear()?undefined:'numeric',hour:'numeric',minute:'2-digit'});
 const ago=d=>{const m=Math.floor((Date.now()-d)/6e4);return m<1?'Just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' hr ago':fmt(d)};
 const until=e=>e>=FOREVER?'Stays until removed':'Valid till '+fmt(e);
-const myLink=()=>HOME+'?c='+me.uid;
-const say=()=>`Connect with me on My Post. Open this link and tap Connect:\n${myLink()}`;
+const G={pri:'Private group',pro:'Professional group',both:'Private and Professional groups'};
+const say=c=>`Connect with me on My Post. This link is only for you:\n${HOME}?i=${c}`;
 
 const bar=(t,b)=>`<header class="bar">${b?`<button data-go="${b}" aria-label="Back">${ic('back')}</button>`:''}<b>${esc(t)}</b><button data-go="me" aria-label="My profile">${av({id:me.uid,...me})}</button></header>${warn?`<div class="note" role="alert">${esc(warn)}</div>`:''}`;
 const nav=()=>`<nav aria-label="Main">${[['home','Home','home'],['people','People','ppl'],['make','Post','plus'],['mine','My posts','list']].map(([s,l,i])=>`<button data-go="${s}"${scr===s?' aria-current="page"':''}>${ic(i)}${l}${s==='people'?`<i id="bad"${asks().length?'':' hidden'}>${asks().length}</i>`:''}</button>`).join('')}</nav>`;
 const kinds=p=>`<div class="kinds k2">${Object.entries(K).map(([k,v])=>`<button data-kind="${k}"${p?` aria-pressed="${kind===k}"`:''}>${ic(k,v[1])}${v[0]}</button>`).join('')}</div>`;
 const body=p=>`<div style="margin-bottom:6px">${chip(p.sp)} ${p.kind==='imp'?'<span class="imp" style="margin:0">Important</span>':''}</div><p>${esc(p.t)}</p><div class="mut" style="margin-top:8px">${ago(p.at)}. ${until(p.end)}</div>`;
-const invite=()=>`<div class="card"><h2>Invite your people</h2><p style="margin:6px 0 12px">Send your link. They open it and connect, then you tap Accept.</p><a class="pri" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(say())}">Invite on WhatsApp</a><button class="sec2" id="copy" style="width:100%;margin-top:10px">Copy my link</button></div>`;
+const invite=()=>`<div class="card"><h2>Invite a person</h2><p style="margin:6px 0 10px">Where do you want to keep this person?</p><div class="fil" style="margin:0 0 12px">${TAGS.map(([k,l])=>`<button data-inv="${k}" aria-pressed="${invTag===k}">${l}</button>`).join('')}</div><button class="pri" id="wa">Invite on WhatsApp</button><button class="sec2" id="copy" style="width:100%;margin-top:10px">Copy link</button><p class="mut" id="invt" aria-live="polite" style="margin-top:8px;overflow-wrap:anywhere">Each link connects one person only and works for 7 days.</p></div>`;
 const marks=(act,id)=>`<div class="mark">${TAGS.map(([k,l])=>`<button data-${act}="${esc(id)}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
 const V={
-login:()=>`<div class="wel"><div class="top"><h1>My Post</h1><p>Share what is new with people who matter.</p></div><img src="group.jpg" alt="A family looking at a phone together"><ol><li>${ic('text')}Post what is new with you</li><li>${ic('bell')}Your people see NEW on your icon</li><li>${ic('ppl')}You see NEW when they post</li></ol><div style="padding:0 20px 24px;margin-top:auto">${mem.get('mp_invite')?'<p style="text-align:center;font-weight:600;margin-bottom:10px">Someone invited you to connect. Type your name to continue.</p>':''}<p class="err" id="er" aria-live="polite" style="text-align:center"></p><label class="lab" for="nn" style="margin-top:0">Your name</label><input class="in" id="nn" maxlength="40" autocomplete="name" placeholder="Name your people know you by"><p class="mut" style="margin:8px 0 12px">Your account stays on this phone. If you clear browser data or change phone, you must connect again.</p><button class="pri" id="anon">Start</button><button id="login" style="width:100%;margin-top:6px;color:var(--blue);font-weight:600">I already have a backed-up account</button></div></div>`,
+login:()=>`<div class="wel"><div class="top"><h1>My Post</h1><p>Share what is new with people who matter.</p></div><img src="group.jpg" alt="A family looking at a phone together"><ol><li>${ic('text')}Post what is new with you</li><li>${ic('bell')}Your people see NEW on your icon</li><li>${ic('ppl')}You see NEW when they post</li></ol><div style="padding:0 20px 24px;margin-top:auto">${mem.get('mp_invite')||mem.get('mp_code')?'<p style="text-align:center;font-weight:600;margin-bottom:10px">Someone invited you to connect. Type your name to continue.</p>':''}<p class="err" id="er" aria-live="polite" style="text-align:center"></p><label class="lab" for="nn" style="margin-top:0">Your name</label><input class="in" id="nn" maxlength="40" autocomplete="name" placeholder="Name your people know you by"><p class="mut" style="margin:8px 0 12px">Your account stays on this phone. If you clear browser data or change phone, you must connect again.</p><button class="pri" id="anon">Start</button><button id="login" style="width:100%;margin-top:6px;color:var(--blue);font-weight:600">I already have a backed-up account</button></div></div>`,
 home:()=>{const N=id=>from(id).some(unseen),L=friends().sort((a,b)=>N(b.id)-N(a.id)),n=L.filter(f=>N(f.id)).length;
 return bar('My Post')+`<main><div id="hero"><img src="man.jpg" alt=""><div><h1>Hello, ${esc(me.name.split(' ')[0])}!</h1><p>${n?`${n} ${n>1?'people have':'person has'} posted something new`:L.length?'You have seen everything':'Invite your people to begin'}</p></div></div>
+${news.map((x,i)=>`<div class="sec"><div class="card" style="border:2px solid var(--gr);background:#eaf8ec"><div class="row">${av(x)}<span><b>${esc(x.name)}</b> is now connected and is in your <b>${G[x.t]}</b>.</span><button class="sec2" data-ok="${i}">OK</button></div></div></div>`).join('')}
+${deadLink?`<div class="sec"><div class="card"><p style="margin-bottom:10px">This invite link is already used or has expired. Please ask your friend to send a new one.</p><button class="sec2" id="nodead">OK</button></div></div>`:''}
 ${guest?`<div class="sec"><div class="card"><div class="row">${av(guest)}<span><b>${esc(guest.name)}</b> invited you to connect</span></div><p style="margin-top:10px">How do you know this person? Tap one to connect:</p>${marks('join',guest.id)}<button id="nojoin" style="width:100%;margin-top:6px;color:var(--mut);font-weight:600">Not now</button></div></div>`:''}
 ${asks().length?`<div class="sec"><button class="pri" data-go="people" style="background:var(--gr)">${asks().length} waiting to connect with you</button></div>`:''}
 ${inst?`<div class="sec"><button class="sec2" id="install" style="width:100%;background:#fff">Add My Post to your phone</button></div>`:''}
@@ -173,12 +177,27 @@ async function begin(u){
   try{const s=await F.getDoc(D('users',u.uid));if(s.exists())me.name=s.data().name;
     if(!s.exists()||s.data().photo!==ph)await F.setDoc(D('users',u.uid),{name:me.name,photo:ph});}catch(e){fail(e)}
   stops=[
-    F.onSnapshot(F.query(F.collection(db,'links'),F.where('u','array-contains',u.uid)),s=>{links=s.docs.map(d=>({id:d.id,...d.data()}));ready.links=true;warn='';checkInvite();refresh()},err),
+    F.onSnapshot(F.query(F.collection(db,'links'),F.where('u','array-contains',u.uid)),s=>{links=s.docs.map(d=>({id:d.id,...d.data()}));ready.links=true;warn='';checkInvite();welcome();refresh()},err),
     F.onSnapshot(F.query(c,F.where('to','==',u.uid)),s=>{inbox=s.docs.map(toPost);clean(inbox);refresh()},err),
     F.onSnapshot(F.query(c,F.where('by','==',u.uid)),s=>{mine=s.docs.map(toPost);clean(mine);refresh()},err),
     F.onSnapshot(D('settings',u.uid),s=>{tags=s.data()?.tags||{};refresh()},err)];
   draw()}
-async function checkInvite(){const c=mem.get('mp_invite');if(!c||busy)return;
+// Someone used my personal invite: put them in the group I chose and tell me.
+async function welcome(){for(const l of links)if(l.ok&&l.i&&l.by!==me.uid&&!handled.has(l.i)&&!mem.get('mp_done_'+l.i)){handled.add(l.i);const p=P(l);
+  try{const s=await F.getDoc(D('invites',l.i));if(s.exists()){const t=s.data().tag;await setTag(p.id,t);news.push({id:p.id,name:p.name,photo:p.photo,t});mem.set('mp_news',JSON.stringify(news));await F.deleteDoc(D('invites',l.i))}mem.set('mp_done_'+l.i,'1');refresh()}catch(e){handled.delete(l.i);console.error(e)}}}
+async function newInvite(){if(!navigator.onLine){$('#invt').textContent='No internet. Please try again when connected.';return}
+  const id=F.doc(F.collection(db,'invites')).id;
+  await F.setDoc(D('invites',id),{by:me.uid,n:me.name,p:me.photo,tag:invTag,used:'',end:F.Timestamp.fromMillis(Date.now()+7*864e5)});
+  F.getDocs(F.query(F.collection(db,'invites'),F.where('by','==',me.uid))).then(s=>s.docs.forEach(d=>{const x=d.data();if(!x.used&&ms(x.end,0)<Date.now())F.deleteDoc(D('invites',d.id)).catch(()=>{})})).catch(()=>{});
+  return id}
+async function checkCode(){const c=mem.get('mp_code');if(!c||busy||guest?.code===c)return;
+  if(links.some(l=>l.ok&&l.i===c)){mem.set('mp_code',null);toast('You are already connected.');return}
+  try{const s=await F.getDoc(D('invites',c)),x=s.data();
+    if(x?.by===me.uid){mem.set('mp_code',null);toast('This is your own invite link. Send it to your friend.');return}
+    if(!x||x.used||ms(x.end,0)<Date.now()){mem.set('mp_code',null);const l=x&&links.find(l=>l.ok&&l.u.includes(x.by));deadLink=!l&&x?.used!==me.uid;refresh();return}
+    if(links.find(l=>l.ok&&l.u.includes(x.by))){mem.set('mp_code',null);toast('You are already connected.');return}
+    guest={id:x.by,name:x.n,photo:x.p,code:c};scr='home';refresh()}catch(e){console.error(e)}}
+async function checkInvite(){if(mem.get('mp_code'))return checkCode();const c=mem.get('mp_invite');if(!c||busy)return;
   if(c===me.uid){mem.set('mp_invite',null);toast('This is your own invite link. Send it to others.');return}
   const l=links.find(x=>x.u.includes(c));
   if(l){mem.set('mp_invite',null);guest=null;if(l.ok)toast('You are already connected.');return}
@@ -209,20 +228,27 @@ else if(d.go){if(d.go==='make')kind='text';go(d.go)}
 else if(d.ask){accept=d.ask;draw()}
 else if(d.yes){b.disabled=true;const id=d.yes;accept=null;await F.updateDoc(D('links',linkId(me.uid,id)),{ok:true,['n.'+me.uid]:me.name,['p.'+me.uid]:me.photo});await setTag(id,d.t);toast('Connected')}
 else if(d.join){b.disabled=true;busy=true;const id=d.join,[x,y]=[me.uid,id].sort();
-  try{await F.setDoc(D('links',linkId(x,y)),{u:[x,y],by:me.uid,ok:false,n:{[me.uid]:me.name},p:{[me.uid]:me.photo},at:F.serverTimestamp()});mem.set('mp_invite',null);const n=guest?.name;guest=null;await setTag(id,d.t);toast(`Request sent. ${n} must tap Accept.`)}finally{busy=false}refresh()}
+  try{if(guest?.code){const c=guest.code,h=guest,k=linkId(x,y);if(links.some(l=>l.id===k))await F.deleteDoc(D('links',k));
+    const w=F.writeBatch(db);w.update(D('invites',c),{used:me.uid});w.set(D('links',k),{u:[x,y],by:me.uid,ok:true,i:c,n:{[me.uid]:me.name,[h.id]:h.name},p:{[me.uid]:me.photo,[h.id]:h.photo},at:F.serverTimestamp()});await w.commit();
+    mem.set('mp_code',null);mem.set('mp_invite',null);guest=null;await setTag(id,d.t);toast(`You are now connected with ${h.name}`);busy=false;refresh();return}
+  await F.setDoc(D('links',linkId(x,y)),{u:[x,y],by:me.uid,ok:false,n:{[me.uid]:me.name},p:{[me.uid]:me.photo},at:F.serverTimestamp()});mem.set('mp_invite',null);const n=guest?.name;guest=null;await setTag(id,d.t);toast(`Request sent. ${n} must tap Accept.`)}finally{busy=false}refresh()}
 else if(d.cut||d.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';const o=b.textContent;b.textContent='Tap again to confirm';setTimeout(()=>{b.dataset.sure='';b.textContent=o},4000);return}
   b.disabled=true;if(d.cut)await cut(d.cut);else{const L=mine.filter(p=>p.pid===d.del);for(let i=0;i<L.length;i+=400){const w=F.writeBatch(db);L.slice(i,i+400).forEach(p=>w.delete(D('posts',p.id)));await w.commit()}toast('Post removed')}}
 else if(b.id==='login'){b.disabled=true;try{const g=new A.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});await A.signInWithPopup(auth,g)}catch(x){console.error(x);b.disabled=false;$('#er').textContent={'auth/popup-closed-by-user':'Sign-in was closed. Please try again.','auth/cancelled-popup-request':'','auth/popup-blocked':'Your browser blocked the sign-in window. Please allow pop-ups.','auth/unauthorized-domain':'This website address is not yet in Firebase Authorised domains.','auth/operation-not-allowed':'This sign-in is not enabled in Firebase.','auth/network-request-failed':'No internet. Please try again.'}[x.code]??'Could not sign in. Open the link in Chrome or Safari and try again.'}}
 else if(b.id==='anon'){const n=$('#nn').value.trim().slice(0,40);if(!n){$('#er').textContent='Type your name first';return}b.disabled=true;mem.set('mp_name',n);
   try{await A.signInAnonymously(auth)}catch(x){console.error(x);b.disabled=false;$('#er').textContent=['auth/admin-restricted-operation','auth/operation-not-allowed'].includes(x.code)?'Anonymous sign-in is not enabled in Firebase yet.':'Could not start. Please check your internet and try again.'}}
 else if(b.id==='addg'){b.disabled=true;try{await A.linkWithPopup(auth.currentUser,new A.GoogleAuthProvider());location.reload()}catch(x){console.error(x);b.disabled=false;$('#er').textContent=x.code==='auth/credential-already-in-use'?'That account already uses My Post. Choose another one.':'Could not back up. Please try again.'}}
-else if(b.id==='nojoin'){guest=null;mem.set('mp_invite',null);draw()}
+else if(b.id==='nojoin'){guest=null;mem.set('mp_invite',null);mem.set('mp_code',null);draw()}
+else if(d.ok){news.splice(+d.ok,1);mem.set('mp_news',JSON.stringify(news));draw()}
+else if(d.inv){invTag=d.inv;document.querySelectorAll('[data-inv]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+else if(b.id==='nodead'){deadLink=false;draw()}
+else if(b.id==='wa'){b.disabled=true;const c=await newInvite();b.disabled=false;if(c){const h='https://wa.me/?text='+encodeURIComponent(say(c));if(!window.open(h,'_blank'))location.href=h}}
 else if(b.id==='install'){inst.prompt();inst=null;draw()}
-else if(b.id==='copy'){try{await navigator.clipboard.writeText(myLink());toast('Link copied')}catch{toast(myLink())}}
+else if(b.id==='copy'){b.disabled=true;const c=await newInvite();b.disabled=false;if(c){try{await navigator.clipboard.writeText(say(c));toast('Link copied. Send it to one person.')}catch{$('#invt').textContent=say(c)}}}
 else if(b.id==='snd')await send();
 else if(b.id==='svn'){const n=$('#nm').value.trim().slice(0,40);if(!n){$('#er').textContent='Type your name first';return}b.disabled=true;
   await F.setDoc(D('users',me.uid),{name:n,photo:me.photo});me.name=n;for(const l of links)if(l.ok||l.by===me.uid)await F.updateDoc(D('links',l.id),{['n.'+me.uid]:n,['p.'+me.uid]:me.photo});toast('Name saved');go('home')}
-else if(b.id==='out'){if(auth.currentUser?.isAnonymous&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to confirm';return}b.disabled=true;mem.set('mp_name',null);stops.forEach(f=>f());await A.signOut(auth);try{await F.terminate(db);await F.clearIndexedDbPersistence(db)}catch{}location.reload()}
+else if(b.id==='out'){if(auth.currentUser?.isAnonymous&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to confirm';return}b.disabled=true;mem.set('mp_name',null);stops.forEach(f=>f());await A.signOut(auth);mem.set('mp_news',null);try{await F.terminate(db);await F.clearIndexedDbPersistence(db)}catch{}location.reload()}
 }catch(x){b.disabled=false;fail(x)}});
 app.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.tag){setTag(t.dataset.tag,t.value).then(()=>toast('Label saved')).catch(fail);t.blur()}
