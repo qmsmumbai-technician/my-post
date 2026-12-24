@@ -51,7 +51,7 @@ span.av.ini{flex:none;overflow:hidden}.row span.ini{width:46px;height:46px}.bar 
 .big{width:116px;height:116px;margin:auto;border:4px solid #fff;font-size:46px}
 .note{background:#fff0e4;color:#7a2d00;padding:10px 14px;font-weight:600}
 #toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:440px;margin:auto;background:#0b1d45;color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;z-index:5;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
-.k2{grid-template-columns:1fr 1fr}.k2 button{display:flex;justify-content:center;align-items:center;gap:8px;font-size:16px}
+.k2{grid-template-columns:repeat(3,1fr)}.ph{width:100%;border-radius:12px;margin-top:10px;display:block}.wait{background:#e3f1ff;min-height:180px;display:grid;place-items:center;color:var(--mut);font-size:14px}
 .mark{display:grid;gap:8px;margin-top:12px}.mark button{border:1.5px solid var(--blue);color:var(--blue);border-radius:24px;font-weight:600;background:#fff}
 [hidden]{display:none!important}button:disabled{opacity:.55}
 </style></head><body>
@@ -88,15 +88,15 @@ try{
   $('#boot').innerHTML='Could not connect. Please check your internet.<br><br><button class="pri" id="again">Try again</button>';
   $('#again').onclick=()=>location.reload();throw e}
 
-const IC={home:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',ppl:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 0 1 0 8M22 21c0-4-2-6-4-6.500"/>',plus:'<path d="M12 5v14M5 12h14"/>',list:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',back:'<path d="M20 12H4m7-7-7 7 7 7"/>',text:'<path d="m4 20 1-5L16 4l4 4L9 19z"/>',imp:'<path d="M12 3 2 20h20zM12 10v4M12 17v.01"/>',bell:'<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',bag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>'};
+const IC={home:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',ppl:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 0 1 0 8M22 21c0-4-2-6-4-6.500"/>',plus:'<path d="M12 5v14M5 12h14"/>',list:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',back:'<path d="M20 12H4m7-7-7 7 7 7"/>',text:'<path d="m4 20 1-5L16 4l4 4L9 19z"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 18 6-5 4 3 3-3 4 4"/>',imp:'<path d="M12 3 2 20h20zM12 10v4M12 17v.01"/>',bell:'<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',bag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>'};
 const ic=(n,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true"${c?` style="color:${c}"`:''}>${IC[n]}</svg>`;
-const K={text:['Text','#0757e6'],imp:['Important','#e8590c']};
+const K={text:['Text','#0757e6'],photo:['Photo','#15803d'],imp:['Important','#e8590c']};
 const SP={pri:['Private','Family, friends','ppl'],pro:['Professional','Work, business','bag']};
 const TAGS=[['pri','Private'],['pro','Professional'],['both','Both']];
 const chip=s=>`<span class="tag t${s}">${SP[s][0]}</span>`;
 const FOREVER=new Date('2100-01-01T00:00:00Z').getTime();
 
-let me=null,links=[],inbox=[],mine=[],tags={},ready={},scr='home',who=null,fil='all',kind='text',draft=null,guest=null,accept=null,stops=[],warn='',inst=null,busy=false,invTag='pri',deadLink=false,sent=false,pf='all',open=null,joined='',news=JSON.parse(mem.get('mp_news')||'[]');const handled=new Set();
+let me=null,links=[],inbox=[],mine=[],tags={},ready={},scr='home',who=null,fil='all',kind='text',draft=null,guest=null,accept=null,stops=[],warn='',inst=null,busy=false,invTag='pri',deadLink=false,sent=false,pf='all',open=null,joined='',pic='',known=null,news=JSON.parse(mem.get('mp_news')||'[]');const handled=new Set();
 const seenNow=new Set(),killed=new Set();
 const other=l=>l.u.find(x=>x!==me.uid);
 const P=l=>{const id=other(l);return{id,name:l.n?.[id]||'Friend',photo:l.p?.[id]||'',l}};
@@ -120,10 +120,28 @@ const until=e=>e>=FOREVER?'Stays until removed':'Valid till '+fmt(e);
 const G={pri:'Private group',pro:'Professional group',both:'Private and Professional groups'};
 const say=c=>`Connect with me on My Post. This link is only for you:\n${HOME}?i=${c}`;
 
+// Photos: made small on the phone, kept in photos/{post id}, loaded only when opened.
+const pics=new Map(),goodPic=d=>typeof d==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d);
+const picTag=p=>p.kind!=='photo'?'':goodPic(pics.get(p.pid))?`<img class="ph" src="${pics.get(p.pid)}" alt="Photo in this post">`:`<div class="ph wait" data-pid="${esc(p.pid)}">${pics.get(p.pid)===null?'Photo could not be loaded':'Loading photo...'}</div>`;
+function loadPics(){document.querySelectorAll('[data-pid]').forEach(async e=>{const id=e.dataset.pid;if(pics.has(id))return;pics.set(id,0);
+  let d=null;try{const x=await F.getDoc(D('photos',id));d=x.exists()?x.data().d:null}catch(x){console.error(x)}
+  pics.set(id,goodPic(d)?d:null);document.querySelectorAll('[data-pid]').forEach(q=>{if(q.dataset.pid===id)q.outerHTML=picTag({kind:'photo',pid:id})});if(!goodPic(d))setTimeout(()=>pics.delete(id),5000)})}
+async function shrink(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();
+  for(const [max,q] of [[1080,.8],[1080,.65],[900,.6],[720,.55],[560,.5]]){const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<=220000)return d}
+  throw Error('too big')}finally{URL.revokeObjectURL(u)}}
+const myPics=()=>{try{return JSON.parse(mem.get('mp_ph_'+me.uid)||'[]')}catch{return[]}};
+// Sound: phones allow it only after the first touch on the screen.
+let ac;const soundOn=()=>mem.get('mp_snd')!=='0';
+addEventListener('pointerdown',()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}},true);
+function beep(){if(!soundOn())return;try{navigator.vibrate?.([120,60,120])}catch{}if(ac?.state!=='running')return;
+  [[880,0],[1175,.18]].forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.4,a+.02);g.gain.exponentialRampToValueAtTime(.0001,a+.3);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+.32)});window.__beeps=(window.__beeps||0)+1}
+function ring(){const L=inbox.filter(p=>live(p)&&!p.seen&&friend(p.by));if(known){const n=L.filter(p=>!known.has(p.id));if(n.length){beep();toast('New post from '+[...new Set(n.map(p=>friend(p.by).name))].join(', '))}}known=new Set([...(known||[]),...inbox.map(p=>p.id)])}
+
 const bar=(t,b)=>`<header class="bar">${b?`<button data-go="${b}" aria-label="Back">${ic('back')}</button>`:''}<b>${esc(t)}</b><button data-go="me" aria-label="My profile">${av({id:me.uid,...me})}</button></header>${warn?`<div class="note" role="alert">${esc(warn)}</div>`:''}`;
 const nav=()=>`<nav aria-label="Main">${[['home','Home','home'],['people','People','ppl'],['make','Post','plus'],['mine','My posts','list']].map(([s,l,i])=>`<button data-go="${s}"${scr===s?' aria-current="page"':''}>${ic(i)}${l}${s==='people'?`<i id="bad"${asks().length?'':' hidden'}>${asks().length}</i>`:''}</button>`).join('')}</nav>`;
 const kinds=p=>`<div class="kinds k2">${Object.entries(K).map(([k,v])=>`<button data-kind="${k}"${p?` aria-pressed="${kind===k}"`:''}>${ic(k,v[1])}${v[0]}</button>`).join('')}</div>`;
-const body=p=>`<div style="margin-bottom:6px">${chip(p.sp)} ${p.kind==='imp'?'<span class="imp" style="margin:0">Important</span>':''}</div><p>${esc(p.t)}</p><div class="mut" style="margin-top:8px">${ago(p.at)}. ${until(p.end)}</div>`;
+const body=p=>`<div style="margin-bottom:6px">${chip(p.sp)} ${p.kind==='imp'?'<span class="imp" style="margin:0">Important</span>':''}</div>${p.t?`<p>${esc(p.t)}</p>`:''}${picTag(p)}<div class="mut" style="margin-top:8px">${ago(p.at)}. ${until(p.end)}</div>`;
 const invite=()=>`<button class="pri" data-go="invite">Invite a person</button>`;
 const marks=(act,id)=>`<div class="mark">${TAGS.map(([k,l])=>`<button data-${act}="${esc(id)}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
@@ -148,28 +166,29 @@ invite:()=>bar('Invite a person','people')+`<main><div class="sec">${sent?`<div 
 join:()=>{if(!guest){scr='home';return V.home()}return`<header class="bar"><b>My Post</b></header><main><div class="sec" style="padding-top:32px"><div class="card" style="text-align:center;padding:24px 16px">${av(guest,'big')}<h2 style="font-size:24px;margin-top:12px">${esc(guest.name)} invited you</h2><p style="margin-top:6px">How do you know this person?</p>${marks('join',guest.id)}<button id="nojoin" style="width:100%;margin-top:8px;color:var(--mut);font-weight:600">Not now</button></div></div></main>`},
 joined:()=>`<header class="bar"><b>My Post</b></header><main><div class="sec" style="padding-top:32px"><div class="card" style="text-align:center;padding:24px 16px"><h2 style="font-size:24px">You are connected</h2><p style="margin:8px 0 18px">When ${esc(joined)} posts, you will see NEW on the icon.</p><button class="pri" data-go="home">Go to Home</button></div></div></main>`,
 make:()=>{if(!friends().length)return bar('New post','home')+`<main><div class="sec"><p style="margin-bottom:12px">Connect with at least one person first. Then they can see your post.</p>${invite()}</div></main>`+nav();
-const d=draft;return bar('New post','home')+`<main><div class="sec"><p style="font-weight:800;margin-bottom:6px">This post is</p><div class="sp" style="margin-bottom:16px">${Object.entries(SP).map(([k,v])=>`<button data-sp="${k}" aria-pressed="${d.sp===k}">${ic(v[2])}<span><b>${v[0]}</b><small>${v[1]}</small></span></button>`).join('')}</div>${kinds(1)}<label class="lab" for="tx">${kind==='imp'?'What is the important information?':'What is new with you?'}</label><textarea id="tx" rows="4" maxlength="500">${esc(d.t)}</textarea>
+const d=draft;return bar('New post','home')+`<main><div class="sec"><p style="font-weight:800;margin-bottom:6px">This post is</p><div class="sp" style="margin-bottom:16px">${Object.entries(SP).map(([k,v])=>`<button data-sp="${k}" aria-pressed="${d.sp===k}">${ic(v[2])}<span><b>${v[0]}</b><small>${v[1]}</small></span></button>`).join('')}</div>${kinds(1)}<label class="lab" for="tx">${{imp:'What is the important information?',photo:'Write about the photo (if you want)'}[kind]||'What is new with you?'}</label><textarea id="tx" rows="4" maxlength="500">${esc(d.t)}</textarea>
+${kind==='photo'?`<label class="lab" for="fl">${pic?'Change photo':'Choose a photo'}</label><input class="in" id="fl" type="file" accept="image/*"><div id="pv">${pic?`<img class="ph" src="${pic}" alt="Your photo">`:''}</div>`:''}
 <label class="lab" for="dt">Valid till</label><input class="in" id="dt" type="datetime-local" value="${esc(d.end)}"${d.keep?' hidden':''}><label class="tick" style="margin-top:8px"><input type="checkbox" id="kp"${d.keep?' checked':''}>Until I remove it</label>
 <fieldset style="border:0;padding:0;margin:0"><legend class="lab">Who can see it?</legend><label class="tick" style="margin-bottom:8px"><input type="checkbox" id="al"${d.to.length===friends().length?' checked':''}>All my people</label><div class="who">${friends().map(f=>`<label>${av(f)}<span>${esc(f.name)}</span><input type="checkbox" class="wc" value="${esc(f.id)}"${d.to.includes(f.id)?' checked':''}></label>`).join('')}</div></fieldset>
 <p class="err" id="er" aria-live="polite"></p><button class="pri" id="snd">Post</button></div></main>`+nav()},
 mine:()=>{const g={};mine.filter(live).forEach(p=>(g[p.pid]??=[]).push(p));const L=Object.values(g).sort((a,b)=>b[0].at-a[0].at);
 return bar('My posts','home')+`<main><div class="sec" style="padding-top:4px">${L.map(c=>{const s=c.filter(p=>p.seen),n=x=>x.map(p=>friend(p.to)?.name||'Friend').join(', ');return`<article class="card post">${body(c[0])}<div style="margin-top:8px"><b>Seen by ${s.length} of ${c.length}</b></div><div class="mut">${s.length?esc(n(s)):'Nobody has opened it yet'}</div>${s.length<c.length?`<div class="mut">Not yet: ${esc(n(c.filter(p=>!p.seen)))}</div>`:''}<button class="sec2" style="margin-top:10px" data-del="${esc(c[0].pid)}">Remove post</button></article>`}).join('')||'<div class="card post"><p style="margin-bottom:12px">You have no post now.</p><button class="pri" data-kind="text">Write a post</button></div>'}</div></main>`+nav()},
-me:()=>bar('My profile','home')+`<main><div class="sec" style="text-align:center">${av({id:me.uid,...me},'big')}</div><div class="sec"><label class="lab" for="nm">Your name</label><input class="in" id="nm" maxlength="40" autocomplete="name" value="${esc(me.name)}"><p class="mut" style="margin-top:6px">Change it here any time. Your people stay connected.</p><p class="err" id="er" aria-live="polite"></p><button class="pri" id="svn">Save name</button><p class="mut" style="margin:18px 0 8px">${auth.currentUser?.isAnonymous?'Your account is only on this phone. Back it up so you never lose your people.':`Signed in as ${esc(auth.currentUser?.email)}. Your people see your name and photo, not your email.`}</p>${auth.currentUser?.isAnonymous?'<button class="sec2" id="addg" style="width:100%;margin-bottom:10px">Back up my account</button>':''}<button class="sec2" id="out" style="width:100%">${auth.currentUser?.isAnonymous?'Delete this account and all my people':'Sign out'}</button></div></main>`+nav()};
+me:()=>bar('My profile','home')+`<main><div class="sec" style="text-align:center">${av({id:me.uid,...me},'big')}</div><div class="sec"><label class="lab" for="nm">Your name</label><input class="in" id="nm" maxlength="40" autocomplete="name" value="${esc(me.name)}"><p class="mut" style="margin-top:6px">Change it here any time. Your people stay connected.</p><p class="err" id="er" aria-live="polite"></p><button class="pri" id="svn">Save name</button><label class="tick" style="margin-top:18px"><input type="checkbox" id="snd2"${soundOn()?' checked':''}>Beep when a new post comes</label><p class="mut" style="margin:18px 0 8px">${auth.currentUser?.isAnonymous?'Your account is only on this phone. Back it up so you never lose your people.':`Signed in as ${esc(auth.currentUser?.email)}. Your people see your name and photo, not your email.`}</p>${auth.currentUser?.isAnonymous?'<button class="sec2" id="addg" style="width:100%;margin-bottom:10px">Back up my account</button>':''}<button class="sec2" id="out" style="width:100%">${auth.currentUser?.isAnonymous?'Delete this account and all my people':'Sign out'}</button></div></main>`+nav()};
 
-function draw(){app.innerHTML=V[me?scr:'login']()}
+function draw(){app.innerHTML=V[me?scr:'login']();if(me)loadPics()}
 // New data must not wipe what the person is typing.
 function refresh(){if(!me)return;if(scr==='me'||(scr==='make'&&friends().length&&$('#tx'))){const b=$('#bad');if(b){b.hidden=!asks().length;b.textContent=asks().length}return}
 if(scr==='make')fresh();if(document.activeElement?.tagName==='SELECT')return;const y=scrollY;draw();scrollTo(0,y)}
 function go(s,w){if(s==='make')fresh();if(s!==scr)accept=null;scr=s;if(w)who=w;draw();scrollTo(0,0);if(s!=='home')history.pushState({s},'');}
 addEventListener('popstate',()=>{if(me&&scr!=='join'){scr='home';draw()}});
-function fresh(){draft={sp:'pri',t:'',end:loc(Date.now()+864e5),keep:false,to:pick('pri')}}
+function fresh(){pic='';draft={sp:'pri',t:'',end:loc(Date.now()+864e5),keep:false,to:pick('pri')}}
 function keep(){if(scr!=='make'||!$('#tx'))return;draft.t=$('#tx').value;draft.end=$('#dt').value;draft.keep=$('#kp').checked;draft.to=[...document.querySelectorAll('.wc:checked')].map(c=>c.value)}
 const fail=e=>{console.error(e);if(e?.code==='permission-denied'){warn='Not allowed. The security rules may not be published yet.';refresh()}else if(e?.code==='resource-exhausted'){warn='My Post is very busy today. Please try again tomorrow.';refresh()}else toast('Could not do that. Please check your internet and try again.')};
 const D=(...a)=>F.doc(db,...a);
 
 async function markSeen(L){const n=L.filter(unseen);if(!n.length)return;n.forEach(p=>seenNow.add(p.id));
 for(const p of n)F.updateDoc(D('posts',p.id),{seen:F.serverTimestamp()}).catch(e=>console.error(e))}
-function clean(L){L.filter(p=>!live(p)&&!killed.has(p.id)).forEach(p=>{killed.add(p.id);F.deleteDoc(D('posts',p.id)).catch(()=>{})})}
+function clean(L){L.filter(p=>!live(p)&&!killed.has(p.id)&&!(p.kind==='photo'&&p.by!==me.uid)).forEach(p=>{killed.add(p.id);if(p.kind==='photo'&&!killed.has(p.pid)){killed.add(p.pid);F.deleteDoc(D('photos',p.pid)).catch(()=>{})}F.deleteDoc(D('posts',p.id)).catch(()=>{})})}
 const ms=(t,x)=>t?.toMillis?t.toMillis():x;
 const toPost=d=>{const x=d.data({serverTimestamps:'estimate'});return{id:d.id,...x,sp:x.sp==='pro'?'pro':'pri',at:ms(x.at,Date.now()),end:ms(x.end,0)}};
 
@@ -181,9 +200,9 @@ async function begin(u){
   try{const s=await F.getDoc(D('users',u.uid));if(s.exists())me.name=s.data().name;keepG();
     if(!s.exists()||s.data().photo!==ph)await F.setDoc(D('users',u.uid),{name:me.name,photo:ph});}catch(e){fail(e)}
   stops=[
-    F.onSnapshot(F.query(F.collection(db,'links'),F.where('u','array-contains',u.uid)),s=>{links=s.docs.map(d=>({id:d.id,...d.data()}));ready.links=true;warn='';checkInvite();welcome();refresh()},err),
-    F.onSnapshot(F.query(c,F.where('to','==',u.uid)),s=>{inbox=s.docs.map(toPost);clean(inbox);refresh()},err),
-    F.onSnapshot(F.query(c,F.where('by','==',u.uid)),s=>{mine=s.docs.map(toPost);clean(mine);refresh()},err),
+    F.onSnapshot(F.query(F.collection(db,'links'),F.where('u','array-contains',u.uid)),s=>{links=s.docs.map(d=>({id:d.id,...d.data()}));ready.links=true;warn='';ring();checkInvite();welcome();refresh()},err),
+    F.onSnapshot(F.query(c,F.where('to','==',u.uid)),s=>{inbox=s.docs.map(toPost);if(ready.links)ring();clean(inbox);refresh()},err),
+    F.onSnapshot(F.query(c,F.where('by','==',u.uid)),s=>{mine=s.docs.map(toPost);if(!s.metadata?.fromCache){const h=new Set(mine.map(p=>p.pid)),K=myPics();const gone=K.filter(x=>!h.has(x));if(gone.length){gone.forEach(x=>F.deleteDoc(D('photos',x)).catch(()=>{}));mem.set('mp_ph_'+me.uid,JSON.stringify(K.filter(x=>h.has(x))))}}clean(mine);refresh()},err),
     F.onSnapshot(D('settings',u.uid),s=>{tags=s.data()?.tags||{};refresh()},err)];
   draw()}
 // Someone used my personal invite: put them in the group I chose and tell me.
@@ -211,14 +230,16 @@ const setTag=(id,t)=>{tags={...tags,[id]:t};return F.setDoc(D('settings',me.uid)
 async function cut(id){await F.deleteDoc(D('links',linkId(me.uid,id)));
   for(const p of [...inbox.filter(p=>p.by===id),...mine.filter(p=>p.to===id)])await F.deleteDoc(D('posts',p.id)).catch(()=>{})}
 async function send(){keep();const t=draft.t.trim(),end=draft.keep?FOREVER:new Date(draft.end).getTime(),to=draft.to.filter(friend);
-  const er=!t?'Write something first':!(end>Date.now()+3e4)?'Choose a future date and time':!to.length?'Select at least one person':!navigator.onLine?'No internet. Your post is still here, try again when connected.':'';
+  const er=kind==='photo'&&!pic?'Choose a photo first':kind!=='photo'&&!t?'Write something first':!(end>Date.now()+3e4)?'Choose a future date and time':!to.length?'Select at least one person':!navigator.onLine?'No internet. Your post is still here, try again when connected.':'';
   if(er){$('#er').textContent=er;return}
   const b=$('#snd');b.disabled=true;b.textContent='Posting...';
   const pid=F.doc(F.collection(db,'posts')).id,data=x=>({pid,by:me.uid,to:x,t,kind,sp:draft.sp,at:F.serverTimestamp(),end:F.Timestamp.fromMillis(end),seen:null});
+  if(kind==='photo')try{await F.setDoc(D('photos',pid),{by:me.uid,d:pic});pics.set(pid,pic)}catch(x){b.disabled=false;b.textContent='Post';fail(x);$('#er').textContent=x.code==='permission-denied'?'Photos are not allowed yet. Publish the new security rules.':'Could not send the photo. Please try again.';return}
   let ok=0,last;
   // Small batches, because the security rules check each connection.
   for(let i=0;i<to.length;i+=10){const g=to.slice(i,i+10),w=F.writeBatch(db);g.forEach(x=>w.set(D('posts',pid+'_'+x),data(x)));
     try{await w.commit();ok+=g.length}catch(e){last=e;for(const x of g)try{await F.setDoc(D('posts',pid+'_'+x),data(x));ok++}catch(e){last=e}}}
+  if(kind==='photo'){if(ok)mem.set('mp_ph_'+me.uid,JSON.stringify([...myPics(),pid]));else F.deleteDoc(D('photos',pid)).catch(()=>{})}
   if(!ok){b.disabled=false;b.textContent='Post';fail(last);$('#er').textContent=last?.code==='permission-denied'?'Not allowed. The security rules may not be published yet.':'Could not post. Please try again.';return}
   draft=null;toast(ok<to.length?`Posted to ${ok} of ${to.length} people`:'Posted');go('mine')}
 
@@ -237,7 +258,7 @@ else if(d.join){b.disabled=true;busy=true;const id=d.join,[x,y]=[me.uid,id].sort
     mem.set('mp_code',null);mem.set('mp_invite',null);guest=null;await setTag(id,d.t);joined=h.name;scr='joined';busy=false;draw();return}
   await F.setDoc(D('links',linkId(x,y)),{u:[x,y],by:me.uid,ok:false,n:{[me.uid]:me.name},p:{[me.uid]:me.photo},at:F.serverTimestamp()});mem.set('mp_invite',null);const n=guest?.name;guest=null;await setTag(id,d.t);scr='home';toast(`Request sent. ${n} must tap Accept.`)}finally{busy=false}refresh()}
 else if(d.cut||d.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';const o=b.textContent;b.textContent='Tap again to confirm';setTimeout(()=>{b.dataset.sure='';b.textContent=o},4000);return}
-  b.disabled=true;if(d.cut)await cut(d.cut);else{const L=mine.filter(p=>p.pid===d.del);for(let i=0;i<L.length;i+=400){const w=F.writeBatch(db);L.slice(i,i+400).forEach(p=>w.delete(D('posts',p.id)));await w.commit()}toast('Post removed')}}
+  b.disabled=true;if(d.cut)await cut(d.cut);else{const L=mine.filter(p=>p.pid===d.del);for(let i=0;i<L.length;i+=400){const w=F.writeBatch(db);L.slice(i,i+400).forEach(p=>w.delete(D('posts',p.id)));await w.commit()}if(L[0]?.kind==='photo')F.deleteDoc(D('photos',d.del)).catch(()=>{});toast('Post removed')}}
 else if(b.id==='login'){b.disabled=true;try{const g=new A.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});await A.signInWithPopup(auth,g)}catch(x){console.error(x);b.disabled=false;$('#er').textContent={'auth/popup-closed-by-user':'Sign-in was closed. Please try again.','auth/cancelled-popup-request':'','auth/popup-blocked':'Your browser blocked the sign-in window. Please allow pop-ups.','auth/unauthorized-domain':'This website address is not yet in Firebase Authorised domains.','auth/operation-not-allowed':'This sign-in is not enabled in Firebase.','auth/network-request-failed':'No internet. Please try again.'}[x.code]??'Could not sign in. Open the link in Chrome or Safari and try again.'}}
 else if(b.id==='anon'){const n=$('#nn').value.trim().slice(0,40);if(!n){$('#er').textContent='Type your name first';return}b.disabled=true;mem.set('mp_name',n);
   try{await A.signInAnonymously(auth)}catch(x){console.error(x);b.disabled=false;$('#er').textContent=['auth/admin-restricted-operation','auth/operation-not-allowed'].includes(x.code)?'Anonymous sign-in is not enabled in Firebase yet.':'Could not start. Please check your internet and try again.'}}
@@ -260,6 +281,8 @@ else if(b.id==='out'){if(auth.currentUser?.isAnonymous&&b.dataset.sure!=='1'){b.
 }catch(x){b.disabled=false;fail(x)}});
 app.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.tag){setTag(t.dataset.tag,t.value).then(()=>toast('Label saved')).catch(fail);t.blur()}
+if(t.id==='fl'&&t.files[0]){const v=$('#pv');v.innerHTML='<div class="ph wait">Getting photo ready...</div>';shrink(t.files[0]).then(d=>{pic=d;const q=$('#pv');if(q)q.innerHTML=`<img class="ph" src="${d}" alt="Your photo">`}).catch(x=>{console.error(x);pic='';const q=$('#pv');if(q)q.innerHTML='';if($('#er'))$('#er').textContent='This photo cannot be opened. Please choose another one.'})}
+if(t.id==='snd2'){mem.set('mp_snd',t.checked?'1':'0');if(t.checked)beep()}
 if(t.id==='kp')$('#dt').hidden=t.checked;
 if(t.id==='al')document.querySelectorAll('.wc').forEach(c=>c.checked=t.checked);
 if(t.className==='wc')$('#al').checked=!$('.wc:not(:checked)')});
