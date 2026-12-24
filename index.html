@@ -242,7 +242,7 @@ else if(b.id==='nojoin'){guest=null;mem.set('mp_invite',null);mem.set('mp_code',
 else if(d.ok){news.splice(+d.ok,1);mem.set('mp_news',JSON.stringify(news));draw()}
 else if(d.inv){invTag=d.inv;document.querySelectorAll('[data-inv]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
 else if(b.id==='nodead'){deadLink=false;draw()}
-else if(b.id==='wa'){b.disabled=true;const c=await newInvite();b.disabled=false;if(c){const h='https://wa.me/?text='+encodeURIComponent(say(c));if(!window.open(h,'_blank'))location.href=h}}
+else if(b.id==='wa'){b.disabled=true;const c=await newInvite();b.disabled=false;if(c){const h='https://wa.me/?text='+encodeURIComponent(say(c));location.href=h}}
 else if(b.id==='install'){inst.prompt();inst=null;draw()}
 else if(b.id==='copy'){b.disabled=true;const c=await newInvite();b.disabled=false;if(c){try{await navigator.clipboard.writeText(say(c));toast('Link copied. Send it to one person.')}catch{$('#invt').textContent=say(c)}}}
 else if(b.id==='snd')await send();
