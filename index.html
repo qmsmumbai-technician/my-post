@@ -115,7 +115,7 @@ const TAGS=[['pri','Private'],['pro','Professional'],['both','Both']];
 const chip=s=>`<span class="tag t${s}">${SP[s][0]}</span>`;
 const FOREVER=new Date('2100-01-01T00:00:00Z').getTime();
 
-let me=null,links=[],inbox=[],mine=[],tags={},ready={},scr='home',who=null,fil='all',kind='text',draft=null,guest=null,accept=null,stops=[],warn='',inst=null,busy=false,invTag='pri',deadLink=false,sent=false,pf='all',open=null,joined='',pic='',ed=null,doc=null,docMsg='',re=null,shr=null,copies=[],vo=null,rec=null,voMsg='',kept=[],got=[],hid=new Set(),held=null,rd=null,known=null,news=JSON.parse(mem.get('mp_news')||'[]');const handled=new Set();
+let me=null,links=[],inbox=[],mine=[],tags={},ready={},scr='home',who=null,fil='all',kind='text',draft=null,guest=null,accept=null,stops=[],warn='',inst=null,busy=false,invTag='pri',deadLink=false,sent=false,pf='all',open=null,joined='',pic='',ed=null,doc=null,docMsg='',re=null,shr=null,copies=[],vo=null,rec=null,voMsg='',kept=[],got=[],hid=new Set(),held=null,slow=false,slowT=0,rd=null,known=null,news=JSON.parse(mem.get('mp_news')||'[]');const handled=new Set();
 const seenNow=new Set(),killed=new Set();
 const other=l=>l.u.find(x=>x!==me.uid);
 const P=l=>{const id=other(l);return{id,name:l.n?.[id]||'Friend',photo:l.p?.[id]||'',l}};
@@ -334,7 +334,7 @@ ${deadLink?`<div class="sec"><div class="card"><p style="margin-bottom:10px">Thi
 ${asks().length?`<div class="sec"><button class="pri" data-go="people" style="background:var(--gr)">${asks().length} waiting to connect with you</button></div>`:''}
 ${askCard()}
 ${inst?`<div class="sec"><button class="sec2" id="install" style="width:100%;background:#fff">Add My Post to your phone</button></div>`:''}
-${L.length?part('New for you',A)+part('Already seen',B)+part(A.length||B.length?'No post now':'My people',C):ready.links?`<img src="group.jpg" alt="A family looking at a phone together" style="width:100%;display:block"><div class="sec" style="text-align:center"><h2>Hello, ${esc(me.name.split(' ')[0])}!</h2><p style="margin:6px 0 16px">Invite a person to begin. Their news will show here.</p>${invite()}</div>`:'<div class="sec"><p class="mut">Loading...</p></div>'}`};
+${L.length?part('New for you',A)+part('Already seen',B)+part(A.length||B.length?'No post now':'My people',C):ready.links?`<img src="group.jpg" alt="A family looking at a phone together" style="width:100%;display:block"><div class="sec" style="text-align:center"><h2>Hello, ${esc(me.name.split(' ')[0])}!</h2><p style="margin:6px 0 16px">Invite a person to begin. Their news will show here.</p>${invite()}</div>`:`<div class="sec">${slow?'<div class="card" role="status"><b>This is taking longer than usual</b><p style="margin:4px 0 12px">Your people and posts are safe. Please check your internet. If My Post is open in other tabs, close them.</p><button class="pri" id="again">Try again</button></div>':'<p class="mut">Loading...</p>'}</div>`}`};
 const V={
 login:()=>`<div class="wel"><div class="top"><h1>My Post</h1><p>Share what is new with people who matter.</p></div><img src="group.jpg" alt="A family looking at a phone together"><ol><li>${ic('text')}Post what is new with you</li><li>${ic('bell')}A number flashes on your icon for your people</li><li>${ic('ppl')}You see their number when they post</li></ol><div style="padding:0 20px 24px;margin-top:auto">${mem.get('mp_invite')||mem.get('mp_code')?'<p style="text-align:center;font-weight:600;margin-bottom:10px">Someone invited you to connect. Type your name to continue.</p>':''}<p class="err" id="er" aria-live="polite" style="text-align:center"></p>${mem.get('mp_g')?`<button class="pri" id="login">Go back to my account</button><p class="mut" style="text-align:center;margin:8px 0 18px"><b>${esc(mem.get('mp_g'))}</b> and all your people are safe there.</p><p class="lab" style="margin:0 0 6px">Or start a new account, without your people</p>`:''}<label class="lab" for="nn" style="margin-top:0">Your name</label><input class="in" id="nn" maxlength="40" autocomplete="name" placeholder="Name your people know you by"><p class="mut" style="margin:8px 0 12px">Your account stays on this phone. If you clear browser data or change phone, you must connect again.</p><button class="${mem.get('mp_g')?'sec2':'pri'}" id="anon" style="width:100%">Start</button>${mem.get('mp_g')?'':'<button id="login" style="width:100%;margin-top:6px;color:var(--blue);font-weight:600">I already have a backed-up account</button>'}</div></div>`,
 home:()=>bar('My Post')+`<main id="list">${homeList()}</main>`+nav(),
@@ -386,8 +386,7 @@ async function begin(u){
   me={uid:u.uid,name:nm,photo:ph};scr='home';draw();
   const keepG=()=>{if(!u.isAnonymous)mem.set('mp_g',me.name)};keepG();
   const c=F.collection(db,'posts'),err=e=>fail(e);
-  try{const s=await F.getDoc(D('users',u.uid));if(s.exists())me.name=s.data().name;keepG();
-    if(!s.exists()||s.data().photo!==ph)await F.setDoc(D('users',u.uid),{name:me.name,photo:ph});}catch(e){fail(e)}
+  // People and posts start loading at once; the saved name is checked at the same time.
   try{hid=new Set(JSON.parse(mem.get('mp_hid_'+u.uid)||'[]'))}catch{hid=new Set()}
   loadKept().then(refresh);
   if(mem.get('mp_push')==='1')pushOn(false).then(refresh).catch(e=>console.error(e));
@@ -397,7 +396,11 @@ async function begin(u){
     F.onSnapshot(F.query(c,F.where('to','==',u.uid)),s=>{got=s.docs.map(toPost);if(!s.metadata?.fromCache&&hid.size){const h=new Set(got.map(p=>p.id));[...hid].forEach(x=>h.has(x)||hid.delete(x));saveHid()}inbox=got.filter(p=>!hid.has(p.id));if(ready.links)ring();clean(got);refresh()},err),
     F.onSnapshot(F.query(c,F.where('by','==',u.uid)),s=>{mine=s.docs.map(toPost);if(!s.metadata?.fromCache){const h=new Set(mine.map(p=>p.pid)),K=myPics();const gone=K.filter(x=>!h.has(x.split('#')[0]));if(gone.length){gone.forEach(drop);mem.set('mp_ph_'+me.uid,JSON.stringify(K.filter(x=>h.has(x.split('#')[0]))))}}clean(mine);refresh()},err),
     F.onSnapshot(D('settings',u.uid),s=>{tags=s.data()?.tags||{};refresh()},err)];
-  draw()}
+  slow=false;clearTimeout(slowT);slowT=setTimeout(()=>{if(me&&!ready.links){slow=true;refresh()}},8000);
+  draw();
+  try{const s=await F.getDoc(D('users',u.uid));if(s.exists())me.name=s.data().name;keepG();
+    if(!s.exists()||s.data().photo!==ph)await F.setDoc(D('users',u.uid),{name:me.name,photo:ph});}catch(e){fail(e)}
+  refresh()}
 // Someone used my personal invite: put them in the group I chose and tell me.
 async function welcome(){for(const l of links)if(l.ok&&l.i&&l.by!==me.uid&&!handled.has(l.i)&&!mem.get('mp_done_'+l.i)){handled.add(l.i);const p=P(l);
   try{const s=await F.getDoc(D('invites',l.i));if(s.exists()){const t=s.data().tag;await setTag(p.id,t);news.push({id:p.id,name:p.name,photo:p.photo,t});mem.set('mp_news',JSON.stringify(news));await F.deleteDoc(D('invites',l.i))}mem.set('mp_done_'+l.i,'1');refresh()}catch(e){handled.delete(l.i);console.error(e)}}}
@@ -453,6 +456,7 @@ else if(b.id==='rno'){recNo();draw()}
 else if(b.id==='vdel'){keep();hush();vo=null;draw()}
 else if(d.keep){b.disabled=true;try{await keepPost(d.keep)}finally{b.disabled=false}}
 else if(b.id==='hgo'){const h=held;held=null;kind=h.kind;go('make');({draft,pic,ed,doc,vo,re}=h);draw()}
+else if(b.id==='again')location.reload();
 else if(b.id==='hno'){held=null;draw()}
 else if(d.hide){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to confirm';setTimeout(()=>{b.dataset.sure='';b.textContent='Remove from my phone'},4000);return}
   hush();const p=inbox.find(x=>x.id===d.hide);hid.add(d.hide);saveHid();inbox=got.filter(x=>!hid.has(x.id));if(p&&!isKept(p.pid)){pics.delete(p.pid);files.delete(p.pid)}const y=scrollY;draw();scrollTo(0,y);toast('Removed from your phone')}
