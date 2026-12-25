@@ -115,7 +115,7 @@ const TAGS=[['pri','Private'],['pro','Professional'],['both','Both']];
 const chip=s=>`<span class="tag t${s}">${SP[s][0]}</span>`;
 const FOREVER=new Date('2100-01-01T00:00:00Z').getTime();
 
-let me=null,links=[],inbox=[],mine=[],tags={},ready={},scr='home',who=null,fil='all',kind='text',draft=null,guest=null,accept=null,stops=[],warn='',inst=null,busy=false,invTag='pri',deadLink=false,sent=false,pf='all',open=null,joined='',pic='',ed=null,doc=null,docMsg='',re=null,shr=null,copies=[],vo=null,rec=null,voMsg='',kept=[],rd=null,known=null,news=JSON.parse(mem.get('mp_news')||'[]');const handled=new Set();
+let me=null,links=[],inbox=[],mine=[],tags={},ready={},scr='home',who=null,fil='all',kind='text',draft=null,guest=null,accept=null,stops=[],warn='',inst=null,busy=false,invTag='pri',deadLink=false,sent=false,pf='all',open=null,joined='',pic='',ed=null,doc=null,docMsg='',re=null,shr=null,copies=[],vo=null,rec=null,voMsg='',kept=[],got=[],hid=new Set(),rd=null,known=null,news=JSON.parse(mem.get('mp_news')||'[]');const handled=new Set();
 const seenNow=new Set(),killed=new Set();
 const other=l=>l.u.find(x=>x!==me.uid);
 const P=l=>{const id=other(l);return{id,name:l.n?.[id]||'Friend',photo:l.p?.[id]||'',l}};
@@ -285,6 +285,9 @@ async function keepPost(id){const p=postOf(id);if(!p||!canKeep(p)||isKept(id))re
   if(p.f)x.f=p.f;if(p.kind==='photo')x.photo=await getPic(p);if(p.f)x.file=await getFile(p);
   try{await store('readwrite',o=>o.put(x))}catch(e){console.error(e);toast('Could not keep it. Your phone storage may be full.');return}
   navigator.storage?.persist?.().catch(()=>{});await loadKept();const y=scrollY;draw();scrollTo(0,y);toast('Kept in this phone. See My posts, then Kept posts.')}
+// Posts I removed from my own phone. Nobody else is affected and the writer is not told.
+const saveHid=()=>mem.set('mp_hid_'+me.uid,hid.size?JSON.stringify([...hid]):null);
+const hideBtn=p=>`<button data-hide="${esc(p.id)}" style="display:block;width:100%;margin-top:6px;color:#b42318;font-weight:600;font-size:15px">Remove from my phone</button>`;
 const findPost=id=>[...inbox,...mine].find(p=>p.pid===id)||kept.find(p=>p.pid===id);
 // Sharing. Others can share only when the writer allows it, and only one step further.
 const ppl=()=>friends().filter(f=>f.id!==re?.p.by);
@@ -333,7 +336,7 @@ const V={
 login:()=>`<div class="wel"><div class="top"><h1>My Post</h1><p>Share what is new with people who matter.</p></div><img src="group.jpg" alt="A family looking at a phone together"><ol><li>${ic('text')}Post what is new with you</li><li>${ic('bell')}A number flashes on your icon for your people</li><li>${ic('ppl')}You see their number when they post</li></ol><div style="padding:0 20px 24px;margin-top:auto">${mem.get('mp_invite')||mem.get('mp_code')?'<p style="text-align:center;font-weight:600;margin-bottom:10px">Someone invited you to connect. Type your name to continue.</p>':''}<p class="err" id="er" aria-live="polite" style="text-align:center"></p>${mem.get('mp_g')?`<button class="pri" id="login">Go back to my account</button><p class="mut" style="text-align:center;margin:8px 0 18px"><b>${esc(mem.get('mp_g'))}</b> and all your people are safe there.</p><p class="lab" style="margin:0 0 6px">Or start a new account, without your people</p>`:''}<label class="lab" for="nn" style="margin-top:0">Your name</label><input class="in" id="nn" maxlength="40" autocomplete="name" placeholder="Name your people know you by"><p class="mut" style="margin:8px 0 12px">Your account stays on this phone. If you clear browser data or change phone, you must connect again.</p><button class="${mem.get('mp_g')?'sec2':'pri'}" id="anon" style="width:100%">Start</button>${mem.get('mp_g')?'':'<button id="login" style="width:100%;margin-top:6px;color:var(--blue);font-weight:600">I already have a backed-up account</button>'}</div></div>`,
 home:()=>bar('My Post')+`<main id="list">${homeList()}</main>`+nav(),
 view:()=>{const f=friend(who);if(!f){scr='home';return V.home()}
-const all=from(who),L=all.filter(p=>fil==='all'||p.sp===fil),h=bar(f.name,'home')+`<main><div style="background:linear-gradient(#bfe0ff,#f5f9ff);padding:18px 14px 4px;text-align:center">${av(f,'big')}<h2 style="font-size:26px;margin-top:8px">${esc(f.name)}</h2><p class="mut">Latest posts</p></div><div class="sec" style="padding-top:0"><div class="fil">${[['all','All'],['pri','Private'],['pro','Professional']].map(([k,l])=>`<button data-fil="${k}" aria-pressed="${fil===k}">${l}</button>`).join('')}</div></div><div class="sec" style="padding-top:0">${L.map(p=>`<article class="card post">${body(p)}${shareBox(p)}</article>`).join('')||'<div class="card post"><p>No post now.</p></div>'}</div></main>`+nav();markSeen(L);return h},
+const all=from(who),L=all.filter(p=>fil==='all'||p.sp===fil),h=bar(f.name,'home')+`<main><div style="background:linear-gradient(#bfe0ff,#f5f9ff);padding:18px 14px 4px;text-align:center">${av(f,'big')}<h2 style="font-size:26px;margin-top:8px">${esc(f.name)}</h2><p class="mut">Latest posts</p></div><div class="sec" style="padding-top:0"><div class="fil">${[['all','All'],['pri','Private'],['pro','Professional']].map(([k,l])=>`<button data-fil="${k}" aria-pressed="${fil===k}">${l}</button>`).join('')}</div></div><div class="sec" style="padding-top:0">${L.map(p=>`<article class="card post">${body(p)}${shareBox(p)}${hideBtn(p)}</article>`).join('')||'<div class="card post"><p>No post now.</p></div>'}</div></main>`+nav();markSeen(L);return h},
 people:()=>{const F=friends(),L=F.filter(f=>pf==='all'||[pf,'both'].includes(tagOf(f.id)));return bar('My people')+`<main>${asks().length?`<div class="sec"><h2>Wants to connect with you</h2>${asks().map(f=>`<div class="card post"><div class="row">${av(f)}<span><b>${esc(f.name)}</b></span>${accept===f.id?'':`<button class="sec2" data-cut="${esc(f.id)}">Decline</button><button class="sec2" style="background:var(--blue);color:#fff" data-ask="${esc(f.id)}">Accept</button>`}</div>${accept===f.id?`<p style="margin-top:10px">How do you know this person?</p>${marks('yes',f.id)}`:''}</div>`).join('')}</div>`:''}
 <div class="sec">${invite()}</div>
 <div class="sec" style="padding-top:4px">${F.length?`<div class="fil">${[['all','All'],['pri','Private'],['pro','Professional']].map(([k,l])=>`<button data-pf="${k}" aria-pressed="${pf===k}">${l}</button>`).join('')}</div>`:''}
@@ -382,12 +385,13 @@ async function begin(u){
   const c=F.collection(db,'posts'),err=e=>fail(e);
   try{const s=await F.getDoc(D('users',u.uid));if(s.exists())me.name=s.data().name;keepG();
     if(!s.exists()||s.data().photo!==ph)await F.setDoc(D('users',u.uid),{name:me.name,photo:ph});}catch(e){fail(e)}
+  try{hid=new Set(JSON.parse(mem.get('mp_hid_'+u.uid)||'[]'))}catch{hid=new Set()}
   loadKept().then(refresh);
   if(mem.get('mp_push')==='1')pushOn(false).then(refresh).catch(e=>console.error(e));
   stops=[
     F.onSnapshot(F.query(c,F.where('o.by','==',u.uid)),s=>{copies=s.docs.map(toPost);refresh()},e=>console.warn(e)),
     F.onSnapshot(F.query(F.collection(db,'links'),F.where('u','array-contains',u.uid)),s=>{links=s.docs.map(d=>({id:d.id,...d.data()}));ready.links=true;warn='';ring();checkInvite();welcome();shareEp();refresh()},err),
-    F.onSnapshot(F.query(c,F.where('to','==',u.uid)),s=>{inbox=s.docs.map(toPost);if(ready.links)ring();clean(inbox);refresh()},err),
+    F.onSnapshot(F.query(c,F.where('to','==',u.uid)),s=>{got=s.docs.map(toPost);if(!s.metadata?.fromCache&&hid.size){const h=new Set(got.map(p=>p.id));[...hid].forEach(x=>h.has(x)||hid.delete(x));saveHid()}inbox=got.filter(p=>!hid.has(p.id));if(ready.links)ring();clean(got);refresh()},err),
     F.onSnapshot(F.query(c,F.where('by','==',u.uid)),s=>{mine=s.docs.map(toPost);if(!s.metadata?.fromCache){const h=new Set(mine.map(p=>p.pid)),K=myPics();const gone=K.filter(x=>!h.has(x.split('#')[0]));if(gone.length){gone.forEach(drop);mem.set('mp_ph_'+me.uid,JSON.stringify(K.filter(x=>h.has(x.split('#')[0]))))}}clean(mine);refresh()},err),
     F.onSnapshot(D('settings',u.uid),s=>{tags=s.data()?.tags||{};refresh()},err)];
   draw()}
@@ -414,7 +418,7 @@ async function checkInvite(){if(mem.get('mp_code'))return checkCode();const c=me
   try{const s=await F.getDoc(D('users',c));if(s.exists()){guest={id:c,...s.data()};scr='join';refresh()}else{mem.set('mp_invite',null);toast('This invite link is not valid.')}}catch(e){console.error(e)}}
 const setTag=(id,t)=>{tags={...tags,[id]:t};return F.setDoc(D('settings',me.uid),{tags:{[id]:t}},{merge:true})};
 async function cut(id){await F.deleteDoc(D('links',linkId(me.uid,id)));
-  for(const p of [...inbox.filter(p=>p.by===id),...mine.filter(p=>p.to===id)])await F.deleteDoc(D('posts',p.id)).catch(()=>{})}
+  for(const p of [...got.filter(p=>p.by===id),...mine.filter(p=>p.to===id)])await F.deleteDoc(D('posts',p.id)).catch(()=>{})}
 async function send(){keep();hush();const up=kind==='pdf'?doc:kind==='voice'?vo:null,parts=up?Math.ceil(up.b.length/PART):0;const t=re?re.p.t:draft.t.trim(),end=re?re.p.end:draft.keep?FOREVER:new Date(draft.end).getTime(),to=draft.to.filter(x=>friend(x)&&x!==re?.p.by);
   const er=kind==='photo'&&!ed&&!re?'Choose a photo first':rec?'Stop the recording first':kind==='pdf'&&!doc?'Choose a file first':kind==='voice'&&!vo?'Record your voice first':!big(kind)&&!t?'Write something first':!(end>Date.now()+3e4)?(re?'This post is ending now, so it cannot be shared':'Choose a future date and time'):!to.length?'Select at least one person':!navigator.onLine?'No internet. Your post is still here, try again when connected.':'';
   if(er){$('#er').textContent=er;return}
@@ -444,6 +448,8 @@ else if(b.id==='rok')recStop();
 else if(b.id==='rno'){recNo();draw()}
 else if(b.id==='vdel'){keep();hush();vo=null;draw()}
 else if(d.keep){b.disabled=true;try{await keepPost(d.keep)}finally{b.disabled=false}}
+else if(d.hide){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to confirm';setTimeout(()=>{b.dataset.sure='';b.textContent='Remove from my phone'},4000);return}
+  hush();const p=inbox.find(x=>x.id===d.hide);hid.add(d.hide);saveHid();inbox=got.filter(x=>!hid.has(x.id));if(p&&!isKept(p.pid)){pics.delete(p.pid);files.delete(p.pid)}const y=scrollY;draw();scrollTo(0,y);toast('Removed from your phone')}
 else if(d.unkeep){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to confirm';setTimeout(()=>{b.dataset.sure='';b.textContent='Remove from my phone'},4000);return}hush();await store('readwrite',o=>o.delete(d.unkeep));await loadKept();draw();toast('Removed from this phone')}
 else if(b.id==='next'){if(canRec()&&!$('#q').value.trim())await recStart();else start('text')}
 else if(b.id==='impb')start('imp');
