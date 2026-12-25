@@ -144,6 +144,27 @@ app.addEventListener('pointermove',e=>{const o=fingers.get(e.pointerId);if(!o||!
   ed.x+=(n[0]-o[0])/W*k;ed.y+=(n[1]-o[1])/W*k;if(q){const d=p=>Math.hypot(p[0]-q[0],p[1]-q[1]),m=d(n)/Math.max(20,d(o));ed.z*=m;ed.x*=m;ed.y*=m}fingers.set(e.pointerId,n);show()});
 for(const x of ['pointerup','pointercancel'])app.addEventListener(x,e=>fingers.delete(e.pointerId));
 app.addEventListener('keydown',e=>{const m={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.03],ArrowDown:[0,.03]}[e.key];if(e.target.id==='edc'&&m&&ed){e.preventDefault();ed.x+=m[0];ed.y+=m[1];show()}});
+// Alerts when the app is closed: this phone's alert address is shared only with connected people.
+const HELPER='https://my-post-alert.abodedigitaltech.workers.dev/',ALERT_KEY='BE_tnF2qDmaLEvFX56iQlS00jn1rAujCpJabZMDtsiflT5Vrt-yWN0r_mx7VRj5DgCVuhneyc6wMhHHMQmCxatc';
+const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const iphoneTab=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone;
+let ep='';const shared=new Set(),pushIs=()=>canPush&&mem.get('mp_push')==='1'&&Notification.permission==='granted';
+const swReg=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,n)=>setTimeout(()=>n(Error('no service worker')),10000))]);
+async function shareEp(){if(!ep)return true;let good=true;for(const l of links)if(l.ok&&l.s?.[me.uid]!==ep&&!shared.has(l.id+ep)){shared.add(l.id+ep);try{await F.updateDoc(D('links',l.id),{['s.'+me.uid]:ep})}catch(e){shared.delete(l.id+ep);good=false;console.error(e)}}return good}
+async function pushOn(ask){if(!canPush)return'This phone or browser does not support alerts.';
+  if(ask&&Notification.permission==='default')await Notification.requestPermission();
+  if(Notification.permission!=='granted')return Notification.permission==='denied'?'Alerts are blocked on this phone. Tap the icon at the left of the address bar, then Permissions, then Notifications, and choose Allow.':'Alerts are not allowed yet.';
+  const g=await swReg(),k=Uint8Array.from(atob(ALERT_KEY.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt());
+  const sub=await g.pushManager.getSubscription()||await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+  ep=sub.endpoint;mem.set('mp_push','1');return await shareEp()?'':'Alerts could not be saved. Please publish the new security rules.'}
+async function pushOff(){mem.set('mp_push','0');ep='';shared.clear();try{const x=await(await swReg()).pushManager.getSubscription();await x?.unsubscribe()}catch(e){console.error(e)}
+  for(const l of links)if(l.s?.[me.uid])await F.updateDoc(D('links',l.id),{['s.'+me.uid]:F.deleteField()}).catch(e=>console.error(e))}
+async function callHelper(to){let sent=0,status=[];for(let i=0;i<to.length;i+=40){const x=await(await fetch(HELPER,{method:'POST',body:JSON.stringify({to:to.slice(i,i+40)}),keepalive:true})).json();sent+=x.sent;status.push(...x.status)}return{sent,status}}
+const clearAlerts=()=>{if(canPush&&document.visibilityState==='visible')navigator.serviceWorker.getRegistration().then(g=>g?.getNotifications()).then(n=>n?.forEach(x=>x.close())).catch(()=>{})};
+document.addEventListener('visibilitychange',clearAlerts);clearAlerts();
+const today=()=>new Date().toDateString();
+const askCard=()=>{if(!friends().length||mem.get('mp_pno')===today()||mem.get('mp_push')==='0'||pushIs()||(!canPush&&!iphoneTab)||(canPush&&Notification.permission==='denied'))return'';
+  return`<div class="sec"><div class="card" style="border:2px solid var(--blue)"><div class="row"><span style="flex:none;color:var(--blue)">${ic('bell')}</span><span>${canPush?'<b>Get an alert when your people post,</b> even when My Post is closed.':'<b>To get alerts on iPhone:</b> back up your account in My profile, tap Share, then Add to Home Screen, and open My Post from there.'}</span></div>${canPush?'<button class="pri" id="pon" style="margin-top:12px">Turn on alerts</button>':''}<button id="pno" style="width:100%;color:var(--mut);font-weight:600">Not now</button></div></div>`};
 const myPics=()=>{try{return JSON.parse(mem.get('mp_ph_'+me.uid)||'[]')}catch{return[]}};
 // Sound: phones allow it only after the first touch on the screen.
 let ac;const soundOn=()=>mem.get('mp_snd')!=='0';
@@ -166,6 +187,7 @@ return bar('My Post')+`<main><div id="hero"><img src="man.jpg" alt=""><div><h1>H
 ${news.map((x,i)=>`<div class="sec"><div class="card" style="border:2px solid var(--gr);background:#eaf8ec"><div class="row">${av(x)}<span><b>${esc(x.name)}</b> is now connected and is in your <b>${G[x.t]}</b>.</span><button class="sec2" data-ok="${i}">OK</button></div></div></div>`).join('')}
 ${deadLink?`<div class="sec"><div class="card"><p style="margin-bottom:10px">This invite link is already used or has expired. Please ask your friend to send a new one.</p><button class="sec2" id="nodead">OK</button></div></div>`:''}
 ${asks().length?`<div class="sec"><button class="pri" data-go="people" style="background:var(--gr)">${asks().length} waiting to connect with you</button></div>`:''}
+${askCard()}
 ${inst?`<div class="sec"><button class="sec2" id="install" style="width:100%;background:#fff">Add My Post to your phone</button></div>`:''}
 ${L.length?`<div class="sec"><div class="card"><button data-kind="text" style="width:100%;text-align:left;color:var(--mut);border:1px solid var(--line);border-radius:24px;padding:0 16px;margin-bottom:10px">What is new with you?</button>${kinds()}</div></div>`:''}
 <div class="sec">${L.length?`<h2>My people</h2><div class="grid">${L.map(f=>{const u=from(f.id).filter(unseen);return`<button class="per${u.length?' on':''}" data-who="${esc(f.id)}">${av(f)}${u.length?`<span class="new" aria-label="${u.length} new">${u.length>99?'99+':u.length}</span>`:''}${esc(f.name)}${u.length?`<span>${[...new Set(u.map(p=>p.sp))].map(chip).join(' ')}</span>`:''}</button>`}).join('')}</div>`:ready.links?invite():'<p class="mut">Loading...</p>'}</div></main>`+nav()},
@@ -186,7 +208,7 @@ const d=draft;return bar('New post','home')+`<main><div class="sec"><p style="fo
 <p class="err" id="er" aria-live="polite"></p><button class="pri" id="snd">Post</button></div></main>`+nav()},
 mine:()=>{const g={};mine.filter(live).forEach(p=>(g[p.pid]??=[]).push(p));const L=Object.values(g).sort((a,b)=>b[0].at-a[0].at);
 return bar('My posts','home')+`<main><div class="sec" style="padding-top:4px">${L.map(c=>{const s=c.filter(p=>p.seen),n=x=>x.map(p=>friend(p.to)?.name||'Friend').join(', ');return`<article class="card post">${body(c[0])}<div style="margin-top:8px"><b>Seen by ${s.length} of ${c.length}</b></div><div class="mut">${s.length?esc(n(s)):'Nobody has opened it yet'}</div>${s.length<c.length?`<div class="mut">Not yet: ${esc(n(c.filter(p=>!p.seen)))}</div>`:''}<button class="sec2" style="margin-top:10px" data-del="${esc(c[0].pid)}">Remove post</button></article>`}).join('')||'<div class="card post"><p style="margin-bottom:12px">You have no post now.</p><button class="pri" data-kind="text">Write a post</button></div>'}</div></main>`+nav()},
-me:()=>bar('My profile','home')+`<main><div class="sec" style="text-align:center">${av({id:me.uid,...me},'big')}</div><div class="sec"><label class="lab" for="nm">Your name</label><input class="in" id="nm" maxlength="40" autocomplete="name" value="${esc(me.name)}"><p class="mut" style="margin-top:6px">Change it here any time. Your people stay connected.</p><p class="err" id="er" aria-live="polite"></p><button class="pri" id="svn">Save name</button><label class="tick" style="margin-top:18px"><input type="checkbox" id="snd2"${soundOn()?' checked':''}>Beep when a new post comes</label><p class="mut" style="margin:18px 0 8px">${auth.currentUser?.isAnonymous?'Your account is only on this phone. Back it up so you never lose your people.':`Signed in as ${esc(auth.currentUser?.email)}. Your people see your name and photo, not your email.`}</p>${auth.currentUser?.isAnonymous?'<button class="sec2" id="addg" style="width:100%;margin-bottom:10px">Back up my account</button>':''}<button class="sec2" id="out" style="width:100%">${auth.currentUser?.isAnonymous?'Delete this account and all my people':'Sign out'}</button></div></main>`+nav()};
+me:()=>bar('My profile','home')+`<main><div class="sec" style="text-align:center">${av({id:me.uid,...me},'big')}</div><div class="sec"><label class="lab" for="nm">Your name</label><input class="in" id="nm" maxlength="40" autocomplete="name" value="${esc(me.name)}"><p class="mut" style="margin-top:6px">Change it here any time. Your people stay connected.</p><p class="err" id="er" aria-live="polite"></p><button class="pri" id="svn">Save name</button><label class="tick" style="margin-top:18px"><input type="checkbox" id="snd2"${soundOn()?' checked':''}>Beep when a new post comes</label>${canPush?`<label class="tick" style="margin-top:8px"><input type="checkbox" id="push"${pushIs()?' checked':''}>Alert me when My Post is closed</label><p class="mut" id="pushm" aria-live="polite" style="margin-top:6px"></p>${pushIs()?'<button class="sec2" id="ptest" style="width:100%;margin-top:6px">Send a test alert</button>':''}`:''}<p class="mut" style="margin:18px 0 8px">${auth.currentUser?.isAnonymous?'Your account is only on this phone. Back it up so you never lose your people.':`Signed in as ${esc(auth.currentUser?.email)}. Your people see your name and photo, not your email.`}</p>${auth.currentUser?.isAnonymous?'<button class="sec2" id="addg" style="width:100%;margin-bottom:10px">Back up my account</button>':''}<button class="sec2" id="out" style="width:100%">${auth.currentUser?.isAnonymous?'Delete this account and all my people':'Sign out'}</button></div></main>`+nav()};
 
 function draw(){app.innerHTML=V[me?scr:'login']();if(me){loadPics();if(scr==='make')show()}}
 // New data must not wipe what the person is typing.
@@ -212,8 +234,9 @@ async function begin(u){
   const c=F.collection(db,'posts'),err=e=>fail(e);
   try{const s=await F.getDoc(D('users',u.uid));if(s.exists())me.name=s.data().name;keepG();
     if(!s.exists()||s.data().photo!==ph)await F.setDoc(D('users',u.uid),{name:me.name,photo:ph});}catch(e){fail(e)}
+  if(mem.get('mp_push')==='1')pushOn(false).then(refresh).catch(e=>console.error(e));
   stops=[
-    F.onSnapshot(F.query(F.collection(db,'links'),F.where('u','array-contains',u.uid)),s=>{links=s.docs.map(d=>({id:d.id,...d.data()}));ready.links=true;warn='';ring();checkInvite();welcome();refresh()},err),
+    F.onSnapshot(F.query(F.collection(db,'links'),F.where('u','array-contains',u.uid)),s=>{links=s.docs.map(d=>({id:d.id,...d.data()}));ready.links=true;warn='';ring();checkInvite();welcome();shareEp();refresh()},err),
     F.onSnapshot(F.query(c,F.where('to','==',u.uid)),s=>{inbox=s.docs.map(toPost);if(ready.links)ring();clean(inbox);refresh()},err),
     F.onSnapshot(F.query(c,F.where('by','==',u.uid)),s=>{mine=s.docs.map(toPost);if(!s.metadata?.fromCache){const h=new Set(mine.map(p=>p.pid)),K=myPics();const gone=K.filter(x=>!h.has(x));if(gone.length){gone.forEach(x=>F.deleteDoc(D('photos',x)).catch(()=>{}));mem.set('mp_ph_'+me.uid,JSON.stringify(K.filter(x=>h.has(x))))}}clean(mine);refresh()},err),
     F.onSnapshot(D('settings',u.uid),s=>{tags=s.data()?.tags||{};refresh()},err)];
@@ -254,6 +277,7 @@ async function send(){keep();const t=draft.t.trim(),end=draft.keep?FOREVER:new D
     try{await w.commit();ok+=g.length}catch(e){last=e;for(const x of g)try{await F.setDoc(D('posts',pid+'_'+x),data(x));ok++}catch(e){last=e}}}
   if(kind==='photo'){if(ok)mem.set('mp_ph_'+me.uid,JSON.stringify([...myPics(),pid]));else F.deleteDoc(D('photos',pid)).catch(()=>{})}
   if(!ok){b.disabled=false;b.textContent='Post';fail(last);$('#er').textContent=last?.code==='permission-denied'?'Not allowed. The security rules may not be published yet.':'Could not post. Please try again.';return}
+  const ring=to.map(x=>friend(x)?.l.s?.[x]).filter(Boolean);if(ring.length)callHelper(ring).catch(e=>console.error(e));
   draft=null;toast(ok<to.length?`Posted to ${ok} of ${to.length} people`:'Posted');go('mine')}
 
 app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
@@ -276,6 +300,9 @@ else if(b.id==='login'){b.disabled=true;try{const g=new A.GoogleAuthProvider();g
 else if(b.id==='anon'){const n=$('#nn').value.trim().slice(0,40);if(!n){$('#er').textContent='Type your name first';return}b.disabled=true;mem.set('mp_name',n);
   try{await A.signInAnonymously(auth)}catch(x){console.error(x);b.disabled=false;$('#er').textContent=['auth/admin-restricted-operation','auth/operation-not-allowed'].includes(x.code)?'Anonymous sign-in is not enabled in Firebase yet.':'Could not start. Please check your internet and try again.'}}
 else if(b.id==='addg'){b.disabled=true;try{await A.linkWithPopup(auth.currentUser,new A.GoogleAuthProvider());location.reload()}catch(x){console.error(x);b.disabled=false;$('#er').textContent=x.code==='auth/credential-already-in-use'?'That account already uses My Post. Choose another one.':'Could not back up. Please try again.'}}
+else if(b.id==='pon'){b.disabled=true;let m;try{m=await pushOn(true)}catch(x){console.error(x);m='Alerts could not be turned on. Please try again.'}draw();toast(m||'Alerts are on')}
+else if(b.id==='pno'){mem.set('mp_pno',today());draw()}
+else if(b.id==='ptest'){b.disabled=true;const m=$('#pushm');m.textContent='Sending...';let t;try{if(!ep)await pushOn(false);const x=await callHelper([ep]);t=x.sent?'Test sent. Look at the top of your phone for the alert.':'The alert was not accepted (code '+x.status.join()+'). Turn alerts off and on again.'}catch(x){console.error(x);t='The alert helper could not be reached. Please check your internet.'}b.disabled=false;m.textContent=t}
 else if(b.id==='nojoin'){guest=null;mem.set('mp_invite',null);mem.set('mp_code',null);scr='home';draw()}
 else if(d.shape){ed.shape=d.shape;ed.z=1;ed.x=ed.y=0;$('#pv').innerHTML=edHtml();show()}
 else if(b.id==='full'){ed.z=0;show()}
@@ -293,11 +320,12 @@ else if(b.id==='copy'){b.disabled=true;const c=await newInvite();b.disabled=fals
 else if(b.id==='snd')await send();
 else if(b.id==='svn'){const n=$('#nm').value.trim().slice(0,40);if(!n){$('#er').textContent='Type your name first';return}b.disabled=true;
   await F.setDoc(D('users',me.uid),{name:n,photo:me.photo});me.name=n;if(!auth.currentUser?.isAnonymous)mem.set('mp_g',n);for(const l of links)if(l.ok||l.by===me.uid)await F.updateDoc(D('links',l.id),{['n.'+me.uid]:n,['p.'+me.uid]:me.photo});toast('Name saved');go('home')}
-else if(b.id==='out'){if(auth.currentUser?.isAnonymous&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='You will lose all your people. Tap again to delete';return}b.disabled=true;mem.set('mp_name',null);stops.forEach(f=>f());await A.signOut(auth);mem.set('mp_news',null);try{await F.terminate(db);await F.clearIndexedDbPersistence(db)}catch{}location.reload()}
+else if(b.id==='out'){if(auth.currentUser?.isAnonymous&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='You will lose all your people. Tap again to delete';return}b.disabled=true;if(ep)await pushOff();mem.set('mp_push',null);mem.set('mp_name',null);stops.forEach(f=>f());await A.signOut(auth);mem.set('mp_news',null);try{await F.terminate(db);await F.clearIndexedDbPersistence(db)}catch{}location.reload()}
 }catch(x){b.disabled=false;fail(x)}});
 app.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.tag){setTag(t.dataset.tag,t.value).then(()=>toast('Label saved')).catch(fail);t.blur()}
 if(t.className==='fl'&&t.files[0]){const v=$('#pv'),fi=t.files[0];t.value='';v.innerHTML='<div class="ph wait">Getting photo ready...</div>';openPic(fi).then(()=>{const q=$('#pv');if(q){q.innerHTML=edHtml();$('#pl').textContent='Your photo';show()}}).catch(x=>{console.error(x);ed=null;const q=$('#pv');if(q)q.innerHTML='';if($('#pl'))$('#pl').textContent='Add a photo';if($('#er'))$('#er').textContent='This photo cannot be opened. Please choose another one.'})}
+if(t.id==='push'){t.disabled=true;(t.checked?pushOn(true):pushOff().then(()=>'')).catch(x=>{console.error(x);return'Alerts could not be turned on. Please try again.'}).then(m=>{if(scr!=='me')return;draw();$('#pushm').textContent=m})}
 if(t.id==='snd2'){mem.set('mp_snd',t.checked?'1':'0');if(t.checked)beep()}
 if(t.id==='kp')$('#dt').hidden=t.checked;
 if(t.id==='al')document.querySelectorAll('.wc').forEach(c=>c.checked=t.checked);
