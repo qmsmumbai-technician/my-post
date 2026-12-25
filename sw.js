@@ -1,5 +1,5 @@
 // Always tries the internet first, so a new upload shows immediately.
-const C='my-post-v22',FILES=['./','index.html','manifest.json','icon-192.png','group.jpg','abode-card.jpg'];
+const C='my-post-v28',FILES=['./','index.html','manifest.json','icon-192.png','group.jpg','abode-card.jpg'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('my-post-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
