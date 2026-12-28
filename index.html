@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>My Post</title>
+<html lang="en"><head><meta charset="utf-8"><title>My Post - My People</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="description" content="Share what is new with people who matter.">
 <meta name="theme-color" content="#073472">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="My Post"><meta property="og:title" content="My Post"><meta property="og:description" content="Share what is new with people who matter.">
+<meta name="apple-mobile-web-app-title" content="My Post - My People"><meta property="og:title" content="My Post - My People"><meta property="og:description" content="Share what is new with people who matter.">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 
@@ -52,7 +52,7 @@ textarea,.in{width:100%;border:1.5px solid #9fb4d3;border-radius:12px;background
 .who{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.who label,.tick{display:flex;align-items:center;gap:8px;min-height:52px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:5px 8px;font-weight:600}.who img{width:38px;height:38px}.who span{flex:1}input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);flex:none}
 .post{margin-top:12px;overflow-wrap:anywhere}.post p{font-size:17px;white-space:pre-wrap}.post img.m,.post video{width:100%;border-radius:12px;margin-top:10px;display:block;max-height:420px;object-fit:cover}.imp{display:inline-block;background:#fff0e4;color:#a63c00;font-weight:800;font-size:14px;border-radius:8px;padding:1px 10px;margin-bottom:6px}
 .row{display:flex;align-items:center;gap:10px}.row>span,.row>div{flex:1}.row .av{width:46px;height:46px}
-.wel{background:#fff;min-height:100dvh;display:flex;flex-direction:column}.wel .top{background:linear-gradient(#bfe0ff,#eaf6ff);text-align:center;padding:10px 12px 8px}.wel h1{font-size:32px;line-height:1.05;font-weight:800;margin:0}.wel .top p{font-size:15.5px;line-height:1.3;margin-top:2px}.fam{width:100%;display:block;flex:1 1 auto;height:110px;min-height:110px;max-height:52vw;object-fit:cover;object-position:50% 45%}
+.wel{background:#fff;min-height:100dvh;display:flex;flex-direction:column}.wel .top{background:linear-gradient(#bfe0ff,#eaf6ff);text-align:center;padding:10px 12px 8px}.wel h1{font-size:32px;line-height:1.05;font-weight:800;margin:0}.wel h1 span{display:block;font-size:21px;font-weight:600;line-height:1.2;color:var(--blue)}.wel .top p{font-size:15.5px;line-height:1.3;margin-top:2px}.fam{width:100%;display:block;flex:1 1 auto;height:110px;min-height:110px;max-height:52vw;object-fit:cover;object-position:50% 45%}
 .wel ol{list-style:none;margin:0;padding:8px 20px 4px;display:grid;gap:3px}.wel li{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15.5px;line-height:1.3;letter-spacing:-.1px}.wel li svg{color:var(--blue);width:21px;height:21px}
 .wf{padding:8px 20px 14px;display:grid;gap:4px}.wf .err{min-height:0;text-align:center}.wf .err:empty{display:none}.wf .pri{min-height:46px}.wf .mut{font-size:12.5px;line-height:1.3;margin-top:4px}.wf .lab{margin:0 0 3px;font-size:15px;line-height:1.3}.wl{width:100%;min-height:36px;color:var(--blue);font-weight:600;font-size:15px}
 .by{margin-top:auto;padding:8px 0;text-align:center;border-top:1px solid var(--line);background:#fff;line-height:1.3}.by b{font-size:14px;font-weight:600;display:block}.by img{width:100%;height:auto;display:block}.by small{display:block;font-size:12px}
@@ -76,7 +76,7 @@ span.av.ini{flex:none;overflow:hidden}.row span.ini{width:46px;height:46px}.bar 
 .mark{display:grid;gap:8px;margin-top:12px}.mark button{border:1.5px solid var(--blue);color:var(--blue);border-radius:24px;font-weight:600;background:#fff}
 [hidden]{display:none!important}button:disabled{opacity:.55}
 </style></head><body>
-<div id="app"><div class="wel"><div class="top"><h1>My Post</h1><p>Share what is new with people who matter.</p></div><img src="group.jpg" alt="A family looking at a phone together"><p style="padding:24px;text-align:center" id="boot">Opening...</p></div></div><div id="toast" role="status"></div>
+<div id="app"><div class="wel"><div class="top"><h1>My Post<span>My People</span></h1><p>Share what is new with people who matter.</p></div><img src="group.jpg" alt="A family looking at a phone together"><p style="padding:24px;text-align:center" id="boot">Opening...</p></div></div><div id="toast" role="status"></div>
 <script type="module">
 const CONFIG={
   apiKey:"AIzaSyBUaIMYIMJ959kyAR6nXSE0Md-yZaHv7Fc",
@@ -175,12 +175,15 @@ const iphoneTab=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone;
 let ep='';const shared=new Set(),pushIs=()=>canPush&&mem.get('mp_push')==='1'&&Notification.permission==='granted';
 const swReg=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,n)=>setTimeout(()=>n(Error('no service worker')),10000))]);
 async function shareEp(){if(!ep)return true;let good=true;for(const l of links)if(l.ok&&l.s?.[me.uid]!==ep&&!shared.has(l.id+ep)){shared.add(l.id+ep);try{await F.updateDoc(D('links',l.id),{['s.'+me.uid]:ep})}catch(e){shared.delete(l.id+ep);good=false;console.error(e)}}return good}
-async function pushOn(ask){if(!canPush)return'This phone or browser does not support alerts.';
-  if(ask&&Notification.permission==='default')await Notification.requestPermission();
-  if(Notification.permission!=='granted')return Notification.permission==='denied'?'Alerts are blocked on this phone. Tap the icon at the left of the address bar, then Permissions, then Notifications, and choose Allow.':'Alerts are not allowed yet.';
+// Chrome's small question can close by itself. If the person allows it later, turn notifications on by itself.
+let permW=0;function watchPerm(){if(permW)return;permW=1;navigator.permissions?.query({name:'notifications'}).then(q=>{q.onchange=()=>{if(q.state==='granted'&&me&&!ep)pushOn(false).then(m=>{if(scr==='home'||scr==='me')draw();toast(m||'Notifications are on')}).catch(e=>{console.error(e);toast('Notifications could not be turned on. Please try again.')})}}).catch(()=>{permW=0})}
+async function pushOn(ask){if(!canPush)return'This phone or browser does not support notifications.';
+  if(ask)watchPerm();
+  if(ask&&Notification.permission==='default'){toast('Chrome will ask now. Please tap Allow.');await Notification.requestPermission()}
+  if(Notification.permission!=='granted')return Notification.permission==='denied'?'Notifications are blocked for My Post. Tap the icon at the left of the address bar, then Permissions, then Notifications, and choose Allow.':'Chrome did not get your answer. Please try again and tap Allow in the small box that comes.';
   const g=await swReg(),k=Uint8Array.from(atob(ALERT_KEY.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt());
   const sub=await g.pushManager.getSubscription()||await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
-  ep=sub.endpoint;mem.set('mp_push','1');return await shareEp()?'':'Alerts could not be saved. Please publish the new security rules.'}
+  ep=sub.endpoint;mem.set('mp_push','1');return await shareEp()?'':'Notifications could not be saved. Please publish the new security rules.'}
 async function pushOff(){mem.set('mp_push','0');ep='';shared.clear();try{const x=await(await swReg()).pushManager.getSubscription();await x?.unsubscribe()}catch(e){console.error(e)}
   for(const l of links)if(l.s?.[me.uid])await F.updateDoc(D('links',l.id),{['s.'+me.uid]:F.deleteField()}).catch(e=>console.error(e))}
 async function callHelper(to){let sent=0,status=[];for(let i=0;i<to.length;i+=40){const x=await(await fetch(HELPER,{method:'POST',body:JSON.stringify({to:to.slice(i,i+40)}),keepalive:true})).json();sent+=x.sent;status.push(...x.status)}return{sent,status}}
@@ -188,7 +191,7 @@ const clearAlerts=()=>{if(canPush&&document.visibilityState==='visible')navigato
 document.addEventListener('visibilitychange',clearAlerts);clearAlerts();
 const today=()=>new Date().toDateString();
 const askCard=()=>{if(!friends().length||mem.get('mp_pno')===today()||mem.get('mp_push')==='0'||pushIs()||(!canPush&&!iphoneTab)||(canPush&&Notification.permission==='denied'))return'';
-  return`<div class="sec"><div class="card" style="border:2px solid var(--blue)"><div class="row"><span style="flex:none;color:var(--blue)">${ic('bell')}</span><span>${canPush?'<b>Get an alert when your people post,</b> even when My Post is closed.':'<b>To get alerts on iPhone:</b> save your secret code in My profile, tap Share, then Add to Home Screen, and open My Post from there.'}</span></div>${canPush?'<button class="pri" id="pon" style="margin-top:12px">Turn on alerts</button>':''}<button id="pno" style="width:100%;color:var(--mut);font-weight:600">Not now</button></div></div>`};
+  return`<div class="sec"><div class="card" style="border:2px solid var(--blue)"><div class="row"><span style="flex:none;color:var(--blue)">${ic('bell')}</span><span>${canPush?'<b>Receive a notification when your people post,</b> even when my app is off.':'<b>To get notifications on iPhone:</b> save your secret code in My profile, tap Share, then Add to Home Screen, and open My Post from there.'}</span></div>${canPush?'<button class="pri" id="pon" style="margin-top:12px">Turn on notifications</button>':''}<button id="pno" style="width:100%;color:var(--mut);font-weight:600">Not now</button></div></div>`};
 const myPics=()=>{try{return JSON.parse(mem.get('mp_ph_'+me.uid)||'[]')}catch{return[]}};
 // Sound: phones allow it only after the first touch on the screen.
 let ac;const soundOn=()=>mem.get('mp_snd')!=='0';
@@ -393,10 +396,10 @@ ${L.length?part('New for you',A)+part('Already seen',B)+part(A.length||B.length?
 const V={
 login:()=>{const inv=mem.get('mp_invite')||mem.get('mp_code');if(back1)return`<div class="wel"><header class="bar"><button id="nback" aria-label="Back">${ic('back')}</button><b>Get my account back</b></header><div style="padding:30px 20px;display:grid;gap:10px"><h1 style="font-size:27px;line-height:1.2"><label for="kc">Type your secret code</label></h1><p>You saved it from My profile on your old phone.</p><input class="in" id="kc" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" style="min-height:54px;font-size:20px;letter-spacing:1px;margin-top:6px"><p class="err" id="er" aria-live="polite"></p><button class="pri" id="kin">Get my account back</button></div></div>`;
 if(newAcc)return`<div class="wel"><header class="bar"><button id="nback" aria-label="Back">${ic('back')}</button><b>Welcome</b></header><div style="padding:30px 20px;display:grid;gap:10px"><h1 style="font-size:27px;line-height:1.2"><label for="nn">What is your name?</label></h1><p>${inv?'Someone invited you to connect. ':''}Your people will see this name.</p><input class="in" id="nn" maxlength="40" autocomplete="name" placeholder="Type your name" style="min-height:54px;font-size:18px;margin-top:6px"><p class="err" id="er" aria-live="polite"></p><button class="pri" id="anon">Continue</button><p class="mut" style="margin-top:6px">No password needed. My Post will give you a secret code to get your people back if you change your phone.</p><button class="wl" id="bk1" style="margin-top:14px">Changed your phone? <u>Tap here</u></button></div></div>`;
-return`<div class="wel"><div class="top"><h1>My Post</h1><p>Share what is new with people who matter.</p></div><img class="fam" src="group.jpg" alt="A family looking at a phone together"><ol><li>${ic('text')}Post what is new with you</li><li>${ic('ppl')}Only the people you choose can see it</li><li>${ic('safe')}No mobile number needed, no chatting</li></ol>
+return`<div class="wel"><div class="top"><h1>My Post<span>My People</span></h1><p>Share what is new with people who matter.</p></div><img class="fam" src="group.jpg" alt="A family looking at a phone together"><ol><li>${ic('text')}Post what is new with you</li><li>${ic('ppl')}Only the people you choose can see it</li><li>${ic('safe')}No mobile number needed, no chatting</li></ol>
 <div class="wf">${inv?'<p style="text-align:center;font-weight:600">Someone invited you to connect.</p>':''}<button class="pri" id="newa">Start</button></div>
 <div class="by"><b>App Designed and Developed By</b><img src="abode-card.jpg" width="744" height="322" alt="Abode Digital Technology, Making Life Easier. Ajay Raval, C.E.O, abodedigitaltech@gmail.com, India - 9860046593"><small>© 2026 Abode Digital Technology - All rights reserved.</small></div></div>`},
-home:()=>bar('My Post')+`<main id="list">${homeList()}</main>`+nav(),
+home:()=>bar('My Post - My People')+`<main id="list">${homeList()}</main>`+nav(),
 view:()=>{const f=friend(who);if(!f){scr='home';return V.home()}
 const all=from(who),L=all.filter(p=>fil==='all'||p.sp===fil),h=bar(f.name,'home')+`<main><div style="background:linear-gradient(#bfe0ff,#f5f9ff);padding:18px 14px 4px;text-align:center">${av(f,'big')}<h2 style="font-size:26px;margin-top:8px">${esc(f.name)}</h2><p class="mut">Latest posts</p></div><div class="sec" style="padding-top:0"><div class="fil">${[['all','All'],['pri','Private'],['pro','Professional']].map(([k,l])=>`<button data-fil="${k}" aria-pressed="${fil===k}">${l}</button>`).join('')}</div></div><div class="sec" style="padding-top:0">${L.map(p=>`<article class="card post">${body(p)}${shareBox(p)}${hideBtn(p)}</article>`).join('')||'<div class="card post"><p>No post now.</p></div>'}</div>${lockNote.replace('LOCK',ic('lock'))}</main>`+nav();markSeen(L);return h},
 people:()=>{const F=friends(),L=F.filter(f=>pf==='all'||[pf,'both'].includes(tagOf(f.id)));return bar('My people')+`<main>${asks().length?`<div class="sec"><h2>Wants to connect with you</h2>${asks().map(f=>`<div class="card post"><div class="row">${av(f)}<span><b>${esc(f.name)}</b></span>${accept===f.id?'':`<button class="sec2" data-cut="${esc(f.id)}">Decline</button><button class="sec2" style="background:var(--blue);color:#fff" data-ask="${esc(f.id)}">Accept</button>`}</div>${accept===f.id?`<p style="margin-top:10px">How do you know this person?</p>${marks('yes',f.id)}`:''}</div>`).join('')}</div>`:''}
@@ -572,7 +575,7 @@ else if(b.id==='dno'){dp=false;ed=null;draw()}
 else if(b.id==='dok'){if(!navigator.onLine){$('#der').textContent='No internet. Please try again when connected.';return}b.disabled=true;b.textContent='Saving...';try{await saveMe(me.name,smallPic());dp=false;ed=null;draw();scrollTo(0,0);toast('Photo saved. Your people will see it.')}catch(x){console.error(x);if($('#der')){$('#der').textContent=x.code==='permission-denied'?'Photos are not allowed yet. Publish the new security rules.':'Could not save. Please try again.';b.disabled=false;b.textContent='Save photo'}}}
 else if(b.id==='drm'){b.disabled=true;await saveMe(me.name,'');draw();toast('Photo removed')}
 else if(b.id==='mme'){moreMe=!moreMe;draw();if(moreMe)$('#out').scrollIntoView({block:'center'})}
-else if(b.id==='pon'){b.disabled=true;let m;try{m=await pushOn(true)}catch(x){console.error(x);m='Alerts could not be turned on. Please try again.'}draw();toast(m||'Alerts are on')}
+else if(b.id==='pon'){b.disabled=true;let m;try{m=await pushOn(true)}catch(x){console.error(x);m='Notifications could not be turned on. Please try again.'}draw();toast(m||'Notifications are on')}
 else if(b.id==='pno'){mem.set('mp_pno',today());draw()}
 else if(b.id==='nojoin'){guest=null;mem.set('mp_invite',null);mem.set('mp_code',null);scr='home';draw()}
 else if(d.shape){ed.shape=d.shape;ed.z=1;ed.x=ed.y=0;$('#pv').innerHTML=edHtml();show()}
@@ -598,7 +601,7 @@ if(t.dataset.tag){setTag(t.dataset.tag,t.value).then(()=>toast('Label saved')).c
 if(t.dataset.k==='pdf'&&t.files[0]){const fi=t.files[0];t.value='';if(scr==='home')start('pdf');takePdf(fi).then(()=>{keep();docMsg='';draw()}).catch(x=>{console.warn(x);keep();docMsg=x.message;draw()});return}
 if(scr==='me'&&t.className==='fl'&&t.files[0]){const fi=t.files[0];t.value='';openPic(fi).then(()=>{ed.shape='sq';dp=true;draw();scrollTo(0,0)}).catch(x=>{console.error(x);ed=null;toast('This photo cannot be opened. Please choose another one.')});return}
 if(t.className==='fl'&&t.files[0]){const fi=t.files[0];t.value='';if(scr==='home')start('photo');const v=$('#pv');v.innerHTML='<div class="ph wait">Getting photo ready...</div>';openPic(fi).then(()=>{const q=$('#pv');if(q){q.innerHTML=edHtml();show()}}).catch(x=>{console.error(x);ed=null;const q=$('#pv');if(q)q.innerHTML=addPhoto();if($('#er'))$('#er').textContent='This photo cannot be opened. Please choose another one.'})}
-if(t.id==='push'){t.disabled=true;(t.checked?pushOn(true):pushOff().then(()=>'')).catch(x=>{console.error(x);return'Alerts could not be turned on. Please try again.'}).then(m=>{if(scr!=='me')return;draw();$('#pushm').textContent=m})}
+if(t.id==='push'){t.disabled=true;(t.checked?pushOn(true):pushOff().then(()=>'')).catch(x=>{console.error(x);return'Notifications could not be turned on. Please try again.'}).then(m=>{if(scr!=='me')return;draw();$('#pushm').textContent=m})}
 if(t.id==='snd2'){mem.set('mp_snd',t.checked?'1':'0');if(t.checked)beep()}
 if(t.id==='kp'){$('#dt').hidden=t.checked;t.closest('.vr').classList.toggle('one',t.checked)}
 if(t.id==='al')document.querySelectorAll('.wc').forEach(c=>c.checked=t.checked);
