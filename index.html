@@ -109,7 +109,7 @@ try{
   $('#boot').innerHTML='Could not connect. Please check your internet.<br><br><button class="pri" id="again">Try again</button>';
   $('#again').onclick=()=>location.reload();throw e}
 
-const IC={home:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',ppl:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 0 1 0 8M22 21c0-4-2-6-4-6.500"/>',plus:'<path d="M12 5v14M5 12h14"/>',list:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',back:'<path d="M20 12H4m7-7-7 7 7 7"/>',text:'<path d="m4 20 1-5L16 4l4 4L9 19z"/>',clip:'<path d="m21 11-9 9a5.500 5.500 0 0 1-8-8l9-9a3.700 3.700 0 0 1 5.300 5.300l-9 9a1.800 1.800 0 0 1-2.600-2.600l8-8"/>',next:'<path d="M5 12h14M13 6l6 6-6 6"/>',pdf:'<path d="M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h7"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.500" r="3.500"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 18 6-5 4 3 3-3 4 4"/>',safe:'<path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',voice:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',keep:'<path d="M6 3h12v18l-6-4-6 4z"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.700 10.500 6.600-4M8.700 13.500l6.600 4"/>',imp:'<path d="M12 3 2 20h20zM12 10v4M12 17v.01"/>',bell:'<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',bag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>'};
+const IC={home:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',ppl:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 0 1 0 8M22 21c0-4-2-6-4-6.500"/>',plus:'<path d="M12 5v14M5 12h14"/>',list:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',back:'<path d="M20 12H4m7-7-7 7 7 7"/>',text:'<path d="m4 20 1-5L16 4l4 4L9 19z"/>',clip:'<path d="m21 11-9 9a5.500 5.500 0 0 1-8-8l9-9a3.700 3.700 0 0 1 5.300 5.300l-9 9a1.800 1.800 0 0 1-2.600-2.600l8-8"/>',next:'<path d="M5 12h14M13 6l6 6-6 6"/>',pdf:'<path d="M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h7"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.500" r="3.500"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 18 6-5 4 3 3-3 4 4"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',safe:'<path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',voice:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',keep:'<path d="M6 3h12v18l-6-4-6 4z"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.700 10.500 6.600-4M8.700 13.500l6.600 4"/>',imp:'<path d="M12 3 2 20h20zM12 10v4M12 17v.01"/>',bell:'<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',bag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>'};
 const ic=(n,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true"${c?` style="color:${c}"`:''}>${IC[n]}</svg>`;
 const K={text:['Text','#0757e6'],photo:['Photo','#15803d'],pdf:['File','#1d4ed8'],voice:['Voice','#7a3bb5'],imp:['Important','#c2410c']};
 const SP={pri:['Private','Family, friends','ppl'],pro:['Professional','Work, business','bag']};
@@ -117,7 +117,7 @@ const TAGS=[['pri','Private'],['pro','Professional'],['both','Both']];
 const chip=s=>`<span class="tag t${s}">${SP[s][0]}</span>`;
 const FOREVER=new Date('2100-01-01T00:00:00Z').getTime();
 
-let me=null,links=[],inbox=[],mine=[],tags={},ready={},scr='home',who=null,fil='all',kind='text',draft=null,guest=null,accept=null,stops=[],warn='',inst=null,busy=false,invTag='pri',deadLink=false,sent=false,pf='all',open=null,joined='',pic='',ed=null,doc=null,docMsg='',re=null,shr=null,copies=[],vo=null,rec=null,voMsg='',kept=[],got=[],hid=new Set(),held=null,newAcc=false,back1=false,dp=false,seeKey=false,moreMe=false,slow=false,slowT=0,rd=null,known=null,news=JSON.parse(mem.get('mp_news')||'[]');const handled=new Set();
+let me=null,links=[],inbox=[],mine=[],tags={},ready={},scr='home',who=null,fil='all',kind='text',draft=null,guest=null,accept=null,stops=[],warn='',inst=null,busy=false,invTag='pri',deadLink=false,sent=false,pf='all',open=null,joined='',pic='',ed=null,doc=null,docMsg='',re=null,shr=null,copies=[],vo=null,rec=null,voMsg='',kept=[],got=[],hid=new Set(),held=null,newAcc=false,back1=false,pend='',dp=false,seeKey=false,moreMe=false,slow=false,slowT=0,rd=null,known=null,news=JSON.parse(mem.get('mp_news')||'[]');const handled=new Set();
 const seenNow=new Set(),killed=new Set();
 const other=l=>l.u.find(x=>x!==me.uid);
 const P=l=>{const id=other(l);return{id,name:l.n?.[id]||'Friend',photo:l.p?.[id]||'',l}};
@@ -146,8 +146,8 @@ const pics=new Map(),goodPic=d=>typeof d==='string'&&/^data:image\/jpeg;base64,[
 // Without permission to share and keep: photos cannot be saved with a long press, PDFs open only inside the app.
 const locked=p=>p.by!==me.uid&&!p.sh&&!p.o&&!p.kept;
 const picTag=p=>p.kind!=='photo'?'':goodPic(pics.get(p.pid))?`<img class="ph${locked(p)?' lk':''}" draggable="false" src="${pics.get(p.pid)}" alt="Photo in this post">`:`<div class="ph wait" data-pid="${esc(p.pid)}">${pics.get(p.pid)===null?'Photo could not be loaded':'Loading photo...'}</div>`;
-function loadPics(){document.querySelectorAll('[data-pid]').forEach(async e=>{const id=e.dataset.pid;if(pics.has(id))return;pics.set(id,0);
-  let d=null;try{const x=await F.getDoc(D('photos',id));d=x.exists()?x.data().d:null}catch(x){console.error(x)}
+function loadPics(){document.querySelectorAll('[data-pid]').forEach(async e=>{const id=e.dataset.pid,p=findPost(id);if(pics.has(id)||!p||p.wait)return;pics.set(id,0);
+  let d=null;try{d=await getPic(p)}catch(x){console.error(x)}
   pics.set(id,goodPic(d)?d:null);document.querySelectorAll('[data-pid]').forEach(q=>{if(q.dataset.pid===id)q.outerHTML=picTag(findPost(id)||{kind:'photo',pid:id})});if(!goodPic(d))setTimeout(()=>pics.delete(id),5000)})}
 const SHAPES={wide:['Wide',4/3],sq:['Square',1],tall:['Tall',4/5]};
 async function openPic(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();
@@ -198,7 +198,7 @@ function beep(){if(!soundOn()||rec)return;try{navigator.vibrate?.([120,60,120])}
 function ring(){const L=inbox.filter(p=>live(p)&&!p.seen&&friend(p.by));if(known){const n=L.filter(p=>!known.has(p.id));if(n.length){beep();toast('New post from '+[...new Set(n.map(p=>friend(p.by).name))].join(', '))}}known=new Set([...(known||[]),...inbox.map(p=>p.id)])}
 
 // Files: PDF, Word, Excel, PowerPoint, up to 3 MB, kept in parts in files/{post id}_{n}.
-const PART=750000,PARTS=5,MAXPDF=3145728,
+const PART=740000,PARTS=5,MAXPDF=3145728,
 mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB';
 const DOCS={pdf:['PDF','#c81e1e','application/pdf'],doc:['Word','#1d4ed8','application/msword'],docx:['Word','#1d4ed8','application/vnd.openxmlformats-officedocument.wordprocessingml.document'],xls:['Excel','#15703a','application/vnd.ms-excel'],xlsx:['Excel','#15703a','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],ppt:['PowerPoint','#c2410c','application/vnd.ms-powerpoint'],pptx:['PowerPoint','#c2410c','application/vnd.openxmlformats-officedocument.presentationml.presentation']};
 const extOf=n=>(String(n||'').toLowerCase().match(/\.([a-z0-9]{1,8})$/)||[])[1]||'';
@@ -235,8 +235,7 @@ function pageNo(){const box=$('#rp'),e=$('#rn');if(!box||!e||!rd?.pdf)return;con
 app.addEventListener('scroll',e=>{if(e.target.id==='rp')pageNo()},true);
 app.addEventListener('contextmenu',e=>{if(e.target.closest('#rp')||e.target.closest('.post')?.querySelector('.lk'))e.preventDefault()});
 async function openPdf(id,btn){const p=findPost(id),sm=btn.querySelector('small'),say=t=>{sm.textContent=t};if(!p?.f)return;if(locked(p)&&extOf(p.f.n)==='pdf'){rd={id,z:1};go('read');return}let fl=files.get(id);
-  if(!fl){btn.disabled=true;say('Loading...');try{const c=Math.min(PARTS,Math.max(1,+p.f.c||1)),L=[];for(let i=0;i<c;i++){const x=await F.getDoc(D('files',id+'_'+i));if(!x.exists())throw Error('missing part');L.push(x.data().d.toUint8Array())}
-    const nm=cleanName(p.f.n),bad=bytesNo(new Uint8Array(await new Blob(L).arrayBuffer()),nm);if(bad){say(bad);return}fl=new File(L,nm,{type:typeOf(nm)[2]});files.set(id,fl)}catch(e){console.error(e);say('Could not open. Tap to try again');return}finally{btn.disabled=false}
+  if(!fl){btn.disabled=true;say('Loading...');try{fl=await getFile(p)}catch(e){console.error(e);say(e.say||'Could not open. Tap to try again');return}finally{btn.disabled=false}
     if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[fl]})){say('Ready. Tap again to open');return}}
   if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[fl]})){navigator.share({files:[fl]}).catch(()=>{});return}
   const u=URL.createObjectURL(fl),a=document.createElement('a');a.href=u;a.download=fl.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);say('Saved in Downloads. Open it from there')}
@@ -283,7 +282,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)recSto
 const store=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('mypost-kept',1);o.onupgradeneeded=()=>o.result.createObjectStore('k',{keyPath:'id'}).createIndex('uid','uid');o.onerror=()=>no(o.error);o.onsuccess=()=>{const d=o.result,t=d.transaction('k',mode),q=fn(t.objectStore('k'));t.oncomplete=()=>{d.close();ok(q?.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}});
 async function loadKept(){try{kept=(await store('readonly',o=>o.index('uid').getAll(me.uid))||[]).sort((a,b)=>b.kept-a.kept);kept.forEach(p=>{if(p.photo)pics.set(p.pid,p.photo);if(p.file)files.set(p.pid,p.file)})}catch(e){console.error(e)}}
 const canKeep=p=>p.by!==me.uid&&(p.sh===true||!!p.o),isKept=id=>kept.some(k=>k.pid===id);
-async function keepPost(id){const p=postOf(id);if(!p||!canKeep(p)||isKept(id))return;const x={id:me.uid+'_'+p.pid,uid:me.uid,pid:p.pid,by:p.by,n:p.o?.n||friend(p.by)?.name||'Friend',t:p.t,kind:p.kind,sp:p.sp,at:p.at,kept:Date.now()};
+async function keepPost(id){const p=postOf(id);if(!p||!canKeep(p)||isKept(id)||p.wait||p.bad)return;const x={id:me.uid+'_'+p.pid,uid:me.uid,pid:p.pid,by:p.by,n:p.o?.n||friend(p.by)?.name||'Friend',t:p.t,kind:p.kind,sp:p.sp,at:p.at,kept:Date.now()};
   if(p.f)x.f=p.f;if(p.kind==='photo')x.photo=await getPic(p);if(p.f)x.file=await getFile(p);
   try{await store('readwrite',o=>o.put(x))}catch(e){console.error(e);toast('Could not keep it. Your phone storage may be full.');return}
   navigator.storage?.persist?.().catch(()=>{});await loadKept();const y=scrollY;draw();scrollTo(0,y);toast('Kept in this phone. See My old posts, then Kept posts.')}
@@ -293,30 +292,74 @@ const hideBtn=p=>`<button data-hide="${esc(p.id)}" style="display:block;width:10
 const findPost=id=>[...inbox,...mine].find(p=>p.pid===id)||kept.find(p=>p.pid===id);
 // Sharing. Others can share only when the writer allows it, and only one step further.
 const ppl=()=>friends().filter(f=>f.id!==re?.p.by);
-const shareBox=p=>!p.sh&&!p.o?'':`<div class="acts">${isKept(p.pid)?`<button class="sec2" data-go="kept">${ic('keep','#15803d')}Kept</button>`:`<button class="sec2" data-keep="${esc(p.pid)}">${ic('keep')}Keep</button>`}${p.o?'':`<button class="sec2" data-share="${esc(p.pid)}" aria-expanded="${shr===p.pid}">${ic('share')}Share</button>`}</div>${shr===p.pid?`<div style="display:grid;gap:8px;margin-top:8px"><button class="pri" data-in="${esc(p.pid)}">To my people in My Post</button><button class="pri" data-out="${esc(p.pid)}" style="background:var(--gr)">WhatsApp and other apps</button></div>`:''}`;
+const shareBox=p=>(!p.sh&&!p.o)||p.wait||p.bad?'':`<div class="acts">${isKept(p.pid)?`<button class="sec2" data-go="kept">${ic('keep','#15803d')}Kept</button>`:`<button class="sec2" data-keep="${esc(p.pid)}">${ic('keep')}Keep</button>`}${p.o||!p.P?'':`<button class="sec2" data-share="${esc(p.pid)}" aria-expanded="${shr===p.pid}">${ic('share')}Share</button>`}</div>${shr===p.pid?`<div style="display:grid;gap:8px;margin-top:8px"><button class="pri" data-in="${esc(p.pid)}">To my people in My Post</button><button class="pri" data-out="${esc(p.pid)}" style="background:var(--gr)">WhatsApp and other apps</button></div>`:''}`;
 const sharedBy=id=>{const g={};copies.filter(p=>p.o?.pid===id&&live(p)).forEach(p=>g[p.by]=(g[p.by]||0)+1);return Object.entries(g).map(([u,n])=>`<div class="mut"><b>${esc(friend(u)?.name||'A friend')}</b> shared it with ${n} ${n>1?'people':'person'}</div>`).join('')};
 const postOf=id=>[...inbox,...mine].find(p=>p.pid===id&&live(p));
-async function getFile(p){if(files.has(p.pid))return files.get(p.pid);const L=[];for(let i=0;i<Math.min(PARTS,Math.max(1,+p.f.c||1));i++){const x=await F.getDoc(D('files',p.pid+'_'+i));if(!x.exists())throw Error('missing part');L.push(x.data().d.toUint8Array())}
-  if(p.kind==='voice'){const n=vName(p.f.n),fl=new File(L,n,{type:VOICE[extOf(n)]});if(!okVoice(new Uint8Array(await fl.arrayBuffer())))throw Error('bad voice');files.set(p.pid,fl);return fl}
-  const n=cleanName(p.f.n),fl=new File(L,n,{type:typeOf(n)[2]});if(bytesNo(new Uint8Array(await fl.arrayBuffer()),n))throw Error('bad file');files.set(p.pid,fl);return fl}
-async function getPic(p){let d=pics.get(p.pid);if(!goodPic(d)){d=(await F.getDoc(D('photos',p.pid))).data()?.d;if(!goodPic(d))throw Error('no photo');pics.set(p.pid,d)}return d}
+async function getFile(p){if(files.has(p.pid))return files.get(p.pid);if(p.wait||p.bad)throw Error('locked');const L=[],c=Math.min(PARTS,Math.max(1,+p.f.c||1));for(let i=0;i<c;i++){const x=await F.getDoc(D('files',p.pid+'_'+i));if(!x.exists())throw Error('missing part');L.push(await openMedia(p,x.data().d.toUint8Array(),'file|'+p.pid+'|'+i+'|'+c))}
+  const u=new Uint8Array(await new Blob(L).arrayBuffer());await sameMedia(p,u);
+  if(p.kind==='voice'){const n=vName(p.f.n),fl=new File([u],n,{type:VOICE[extOf(n)]});if(!okVoice(u))throw Error('bad voice');files.set(p.pid,fl);return fl}
+  const n=cleanName(p.f.n),fl=new File([u],n,{type:typeOf(n)[2]}),no=bytesNo(u,n);if(no)throw Object.assign(Error('bad file'),{say:no});files.set(p.pid,fl);return fl}
+async function getPic(p){let d=pics.get(p.pid);if(!goodPic(d)){if(p.wait||p.bad)throw Error('locked');d=(await F.getDoc(D('photos',p.pid))).data()?.d;if(p.ck){if(typeof d!=='string'||!d.startsWith('x1:'))throw Error('no photo');const u=await openMedia(p,un64(d.slice(3)),'photo|'+p.pid);await sameMedia(p,u);d='data:image/jpeg;base64,'+b64(u)}if(!goodPic(d))throw Error('no photo');pics.set(p.pid,d)}return d}
 const picFile=d=>new File([Uint8Array.from(atob(d.split(',')[1]),c=>c.charCodeAt())],'My-Post-photo.jpg',{type:'image/jpeg'});
-async function shareIn(id){const p=postOf(id);if(!p?.sh)return;const u=await F.getDoc(D('users',p.by));let P='',B=null;if(p.kind==='photo')P=await getPic(p);if(p.f)B=new Uint8Array(await(await getFile(p)).arrayBuffer());
+async function shareIn(id){const p=postOf(id);if(!p?.sh||!p.P)return;const u=await F.getDoc(D('users',p.by));let P='',B=null;if(p.kind==='photo')P=await getPic(p);if(p.f)B=new Uint8Array(await(await getFile(p)).arrayBuffer());
   kind=p.kind;go('make');re={p,n:u.data()?.name||friend(p.by)?.name||'Friend'};pic=P;if(B){if(p.kind==='voice')vo={b:B,...p.f};else doc={b:B,n:p.f.n}}draft.t=p.t;draft.sp=p.sp;draft.to=[];draw()}
-async function shareOut(id){const p=postOf(id);if(!p||(p.by!==me.uid&&!p.sh))return;const t=(p.t+(p.by===me.uid?'':`\n\n${friend(p.by)?.name||'A friend'}, on My Post`)).trim();
+async function shareOut(id){const p=postOf(id);if(!p||(p.by!==me.uid&&!p.sh)||p.wait||p.bad)return;const t=(p.t+(p.by===me.uid?'':`\n\n${friend(p.by)?.name||'A friend'}, on My Post`)).trim();
   const fl=p.kind==='photo'?picFile(await getPic(p)):p.f?await getFile(p):null;
   if(fl&&!navigator.canShare?.({files:[fl]})){const u=URL.createObjectURL(fl),a=document.createElement('a');a.href=u;a.download=fl.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Saved in Downloads. Attach it from there in WhatsApp.');return}
   if(!navigator.share){location.href='https://wa.me/?text='+encodeURIComponent(t);return}
   try{await navigator.share({...(fl?{files:[fl]}:{}),...(t?{text:t}:{})})}catch(e){if(e.name==='NotAllowedError')toast('Ready. Please tap Share again.');else if(e.name!=='AbortError')throw e}}
+// ---------- The lock (end-to-end) ----------
+// Each account has its own pair of keys (P-256). The private key stays on the phone. A copy goes to settings/{uid},
+// but only after it is locked with a key made from the secret code, so Firebase cannot open it.
+// Each post gets a new random key (AES-256-GCM). That key is locked separately for each selected person, and once for the writer.
+const te=new TextEncoder(),td=new TextDecoder(),W=crypto.subtle,b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const same64=async u=>b64(new Uint8Array(await W.digest('SHA-256',u))),okPub=k=>typeof k==='string'&&/^B[A-Za-z0-9+\/]{86}=$/.test(k)?k:'';
+const EC={name:'ECDH',namedCurve:'P-256'},aes=raw=>W.importKey('raw',raw,'AES-GCM',true,['encrypt','decrypt']);
+async function shut(key,u,tag){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await W.encrypt({name:'AES-GCM',iv,additionalData:te.encode(tag)},key,u)),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return o}
+const unshut=async(key,u,tag)=>new Uint8Array(await W.decrypt({name:'AES-GCM',iv:u.slice(0,12),additionalData:te.encode(tag)},key,u.slice(12)));
+const part=async(base,info,salt='')=>new Uint8Array(await W.deriveBits({name:'HKDF',hash:'SHA-256',salt:te.encode(salt),info:te.encode(info)},base,256));
+// Slow on purpose, so nobody can try many codes.
+const slowKeys=new Map(),slowKey=k=>{if(!slowKeys.has(k))slowKeys.set(k,(async()=>{const p=await W.importKey('raw',te.encode(k),'PBKDF2',false,['deriveBits']);return W.importKey('raw',await W.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('my-post secret code v2'),iterations:600000},p,256),'HKDF',false,['deriveBits'])})());return slowKeys.get(k)};
+let LK=null,lockJob=null,secrets=new Map(),pubs=new Map();
+const lockBox=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('mypost-lock',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>no(o.error);o.onsuccess=()=>{const d=o.result,t=d.transaction('k',mode),q=fn(t.objectStore('k'));t.oncomplete=()=>{d.close();ok(q?.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}});
+const useLock=(uid,x)=>{if(me?.uid!==uid)return;LK={uid,...x};secrets.clear();opened.clear();openAll()};
+async function lockLocal(uid){const x=await lockBox('readonly',o=>o.get(uid)).catch(e=>console.warn(e));if(x?.priv&&okPub(x.pub))useLock(uid,x)}
+const startLock=()=>lockJob??=(async()=>{const uid=me.uid,code=myKey(),bk=code&&await part(await slowKey(code),'lock box');
+  const [us,ss]=[await F.getDoc(D('users',uid)),await F.getDoc(D('settings',uid))],box=ss.data()?.box;let x=LK?.uid===uid?LK:null,open=null;
+  if(box&&okPub(box.p)&&box.p!==x?.pub&&bk)try{open={priv:await W.importKey('pkcs8',await unshut(await aes(bk),un64(box.d),'my-post box|'+uid+'|'+box.p),EC,true,['deriveBits']),pub:box.p}}catch(e){console.warn('lock box',e.name)}
+  if(open){x=open;await lockBox('readwrite',o=>o.put(x,uid));useLock(uid,x)}
+  if(!x){const g=await W.generateKey(EC,true,['deriveBits']);x={priv:g.privateKey,pub:b64(new Uint8Array(await W.exportKey('raw',g.publicKey)))};await lockBox('readwrite',o=>o.put(x,uid));useLock(uid,x)}
+  if(bk&&box?.p!==x.pub)await F.setDoc(D('settings',uid),{box:{p:x.pub,d:b64(await shut(await aes(bk),new Uint8Array(await W.exportKey('pkcs8',x.priv)),'my-post box|'+uid+'|'+x.pub))}},{merge:true});
+  if(us.data()?.k!==x.pub)await F.setDoc(D('users',uid),{name:me.name,photo:me.photo,k:x.pub},{merge:true});
+  if(LK)LK.ready=true})().finally(()=>{lockJob=null});
+async function pubOf(id,fresh){if(id===me.uid)return LK?.pub||'';const o=pubs.get(id);if(o&&!fresh&&Date.now()-o.at<6e5)return o.k;const k=okPub((await F.getDoc(D('users',id))).data()?.k);if(k)pubs.set(id,{k,at:Date.now()});return k}
+const secret=pub=>{if(!secrets.has(pub))secrets.set(pub,(async()=>W.importKey('raw',await W.deriveBits({name:'ECDH',public:await W.importKey('raw',un64(pub),EC,false,[])},LK.priv,256),'HKDF',false,['deriveBits']))());return secrets.get(pub)};
+const pairKey=async(pub,by,to,pid)=>aes(await part(await secret(pub),'my-post key|'+by+'|'+to,pid));
+const pins=()=>{try{return JSON.parse(mem.get('mp_pin_'+me.uid)||'{}')}catch{return{}}},pin=(id,k)=>mem.set('mp_pin_'+me.uid,JSON.stringify({...pins(),[id]:k}));
+// Opening posts. The result is only in the memory of this phone.
+const opened=new Map(),opening=new Set(),okey=p=>(p.by===me?.uid?p.pid:p.id)+'|'+p.e?.h;
+const putIn=(p,x)=>{p.wait=false;if(x.bad){p.bad=true;return p}p.bad=false;p.t=x.t;p.P=x.P;p.ck=x.ck;p.m=x.m;if(p.f)p.f={...p.f,n:x.n,l:x.l,w:x.w};return p};
+async function openPost(p){const e=p.e,mineP=p.by===me.uid,go1=async fresh=>{const pub=await pubOf(p.by,fresh);if(!pub)throw Object.assign(Error('no key'),{soft:!navigator.onLine});
+    const ck=await aes(await unshut(await pairKey(pub,p.by,mineP?p.by:me.uid,p.pid),un64(mineP?e.s:e.r),'key')),P=td.decode(await unshut(ck,un64(e.c),'post|'+p.pid+'|'+p.by));
+    if(await same64(te.encode(P))!==e.h)throw Error('changed');const j=JSON.parse(P);if(typeof j.t!=='string'||j.t.length>500)throw Error('bad text');if(!mineP&&!pins()[p.by])pin(p.by,pub);
+    return{t:j.t,P,ck,m:String(j.m||''),n:String(j.n||''),l:+j.l||0,w:String(j.w||'')}};
+  try{return await go1(false)}catch(x){if(x.soft||x.code)throw x;if(mineP)throw x;return go1(true)}}
+function openAll(){if(!LK||LK.uid!==me?.uid)return;for(const p of [...got,...mine]){if(!p.e||!p.wait)continue;const k=okey(p);if(opened.has(k)){putIn(p,opened.get(k));continue}if(opening.has(k))continue;opening.add(k);const L=LK;
+  openPost(p).then(x=>L===LK&&opened.set(k,x),x=>{console.warn('open post',x.name,x.message);if(L===LK&&!x.soft&&!x.code)opened.set(k,{bad:true})}).finally(()=>{opening.delete(k);for(const q of [...got,...mine])if(q.e&&q.wait&&okey(q)===k&&opened.has(k))putIn(q,opened.get(k));if(L===LK)refresh();else openAll()})}}
+addEventListener('online',()=>{if(me){openAll();if(!LK?.ready)startLock().then(refresh).catch(e=>console.warn(e))}});
+const openMedia=async(p,u,tag)=>p.ck?unshut(p.ck,u,tag):u,sameMedia=async(p,u)=>{if(p.ck&&await same64(u)!==p.m)throw Error('changed file')};
+const lockNote=`<p class="mut" style="display:flex;gap:6px;align-items:center;justify-content:center;padding:4px 16px 12px;font-size:13px"><span style="display:inline-flex;transform:scale(.75)">LOCK</span>Posts are locked. Only the people chosen can open them.</p>`;
 // Secret code: brings a person back to the same account on a new phone, without Google.
 // The code is never sent to our database. Firebase gets only two values made from it.
 const KEYS='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',myKey=()=>mem.get('mp_key_'+me?.uid)||'',keyOk=()=>mem.get('mp_kok_'+me?.uid)==='1';
 const newKey=()=>[...crypto.getRandomValues(new Uint8Array(12))].map((x,i)=>(i&&i%4===0?'-':'')+KEYS[x%32]).join('');
 const cleanKey=t=>{const x=String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return x.length===12&&[...x].every(c=>KEYS.includes(c))?x.match(/.{4}/g).join('-'):''};
+async function keyLogin2(k){const b=await slowKey(k),hex=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');return['d'+hex(await part(b,'login id')).slice(0,40)+'@my-post-cac73.firebaseapp.com',hex(await part(b,'login password'))]}
+// Codes made before the lock.
 async function keyLogin(k){const h=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t+k)))].map(x=>x.toString(16).padStart(2,'0')).join('');return['c'+(await h('my-post id ')).slice(0,40)+'@my-post-cac73.firebaseapp.com',await h('my-post pw ')]}
 let keyJob=null;const makeKey=()=>keyJob??=(async()=>{const u=auth.currentUser,id=u.uid,has=u.providerData.some(p=>p.providerId==='password');if(keyOk()&&myKey())return;
   if(has){if(myKey()){mem.set('mp_kok_'+id,'1');return}throw Error('code is on the other phone')}
-  const k=myKey()||newKey();mem.set('mp_key_'+id,k);const [e,p]=await keyLogin(k);await A.linkWithCredential(u,A.EmailAuthProvider.credential(e,p));mem.set('mp_kok_'+id,'1')})().finally(()=>{keyJob=null});
+  const k=myKey()||newKey();mem.set('mp_key_'+id,k);const [e,p]=await keyLogin2(k);await A.linkWithCredential(u,A.EmailAuthProvider.credential(e,p));mem.set('mp_kok_'+id,'1')})().finally(()=>{keyJob=null});
 const keyCard=()=>!keyOk()||!friends().length||mem.get('mp_ksv_'+me.uid)||mem.get('mp_kno')===today()?'':`<div class="sec"><div class="card" style="border:2px solid var(--blue)"><b>Save your secret code</b><p style="margin:4px 0 12px">If you change your phone, this code brings back your account and all your people.</p><button class="pri" id="ksee">See my code</button><button id="kno" style="width:100%;color:var(--mut);font-weight:600">Not now</button></div></div>`;
 // At most 10 running posts for each person. A new post waits safely while an old one is removed.
 const MAXPOST=10,postCount=()=>new Set(mine.filter(live).map(p=>p.pid)).size;
@@ -330,13 +373,13 @@ const composer=()=>rec?`<div class="cmp">${recBar()}</div>`:`<div class="cmp"><d
 // From the Home box to the New post screen, keeping what was typed.
 function start(k){const t=$('#q')?.value||'';kind=k;go('make');draft.t=t;draw()}
 const clock=d=>{const x=new Date(d),n=new Date(),days=Math.round((new Date(n).setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);return days<=0?x.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):days===1?'Yesterday':days<7?x.toLocaleDateString('en-IN',{weekday:'short'}):x.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
-const line=p=>p.kind==='voice'?'Voice '+mmss(+p.f?.l||0)+(p.t?': '+p.t:''):p.kind==='photo'?'Photo'+(p.t?': '+p.t:''):p.kind==='pdf'?'File: '+(p.t||cleanName(p.f?.n)):p.kind==='imp'?'Important: '+p.t:p.t;
+const line=p=>p.wait?'Opening...':p.bad?'This post cannot be opened on this phone':p.kind==='voice'?'Voice '+mmss(+p.f?.l||0)+(p.t?': '+p.t:''):p.kind==='photo'?'Photo'+(p.t?': '+p.t:''):p.kind==='pdf'?'File: '+(p.t||cleanName(p.f?.n)):p.kind==='imp'?'Important: '+p.t:p.t;
 const item=f=>{const P=from(f.id),u=P.filter(unseen),p=u[0]||P[0];return`<button class="li${u.length?' on':''}" data-who="${esc(f.id)}">${av(f)}<span><span class="nm">${esc(f.name)} ${p?chip(p.sp):''}</span><span class="sn">${p?esc(line(p)):'No post now'}</span></span><span class="tm">${p?clock(p.at):''}${u.length?`<span class="new" aria-label="${u.length} new">${u.length>99?'99+':u.length}</span>`:''}</span></button>`};
 
 const bar=(t,b)=>`<header class="bar">${b?`<button data-go="${b}" aria-label="Back">${ic('back')}</button>`:''}<b>${esc(t)}</b><button data-go="me" aria-label="My profile">${av({id:me.uid,...me})}</button></header>${warn?`<div class="note" role="alert">${esc(warn)}</div>`:''}`;
 const nav=()=>`<div class="foot">${scr==='home'&&friends().length?composer():''}<nav aria-label="Main">${[['home','Home','home'],['people','People','ppl'],['mine','My old posts','list']].map(([s,l,i])=>`<button data-go="${s}"${scr===s?' aria-current="page"':''}>${ic(i)}${l}${s==='people'?`<i id="bad"${asks().length?'':' hidden'}>${asks().length}</i>`:''}</button>`).join('')}</nav></div>`;
 const kinds=p=>`<div class="kinds k2">${Object.entries(K).map(([k,v])=>`<button data-kind="${k}"${p?` aria-pressed="${kind===k}"`:''}>${ic(k,v[1])}${v[0]}</button>`).join('')}</div>`;
-const body=p=>`<div style="margin-bottom:6px">${chip(p.sp)} ${p.kind==='imp'?'<span class="imp" style="margin:0">Important</span>':''}${p.o?` <span class="mut">Post by <b>${esc(p.o.n)}</b></span>`:''}</div>${p.t?`<p>${esc(p.t)}</p>`:''}${picTag(p)}${pdfTag(p)}${voiceTag(p)}<div class="mut" style="margin-top:8px">${p.kept?`Kept on ${fmt(p.kept)}. Saved only in this phone.`:`${ago(p.at)}. ${until(p.end)}`}</div>`;
+const body=p=>`<div style="margin-bottom:6px">${chip(p.sp)} ${p.kind==='imp'?'<span class="imp" style="margin:0">Important</span>':''}${p.o?` <span class="mut">Post by <b>${esc(p.o.n)}</b></span>`:''}</div>${p.wait?'<p class="mut">Opening...</p>':p.bad?`<p>This post cannot be opened on this phone.</p><p class="mut">It was locked before this phone was connected. Ask the writer to post it again.</p>`:`${p.t?`<p>${esc(p.t)}</p>`:''}${picTag(p)}${pdfTag(p)}${voiceTag(p)}`}<div class="mut" style="margin-top:8px">${p.kept?`Kept on ${fmt(p.kept)}. Saved only in this phone.`:`${ago(p.at)}. ${until(p.end)}`}</div>`;
 const invite=()=>`<button class="pri" data-go="invite">Invite a person</button>`;
 const marks=(act,id)=>`<div class="mark">${TAGS.map(([k,l])=>`<button data-${act}="${esc(id)}" data-t="${k}">${l}</button>`).join('')}</div>`;
 
@@ -355,7 +398,7 @@ return`<div class="wel"><div class="top"><h1>My Post</h1><p>Share what is new wi
 <div class="by"><b>App Designed and Developed By</b><img src="abode-card.jpg" width="744" height="322" alt="Abode Digital Technology, Making Life Easier. Ajay Raval, C.E.O, abodedigitaltech@gmail.com, India - 9860046593"><small>© 2026 Abode Digital Technology - All rights reserved.</small></div></div>`},
 home:()=>bar('My Post')+`<main id="list">${homeList()}</main>`+nav(),
 view:()=>{const f=friend(who);if(!f){scr='home';return V.home()}
-const all=from(who),L=all.filter(p=>fil==='all'||p.sp===fil),h=bar(f.name,'home')+`<main><div style="background:linear-gradient(#bfe0ff,#f5f9ff);padding:18px 14px 4px;text-align:center">${av(f,'big')}<h2 style="font-size:26px;margin-top:8px">${esc(f.name)}</h2><p class="mut">Latest posts</p></div><div class="sec" style="padding-top:0"><div class="fil">${[['all','All'],['pri','Private'],['pro','Professional']].map(([k,l])=>`<button data-fil="${k}" aria-pressed="${fil===k}">${l}</button>`).join('')}</div></div><div class="sec" style="padding-top:0">${L.map(p=>`<article class="card post">${body(p)}${shareBox(p)}${hideBtn(p)}</article>`).join('')||'<div class="card post"><p>No post now.</p></div>'}</div></main>`+nav();markSeen(L);return h},
+const all=from(who),L=all.filter(p=>fil==='all'||p.sp===fil),h=bar(f.name,'home')+`<main><div style="background:linear-gradient(#bfe0ff,#f5f9ff);padding:18px 14px 4px;text-align:center">${av(f,'big')}<h2 style="font-size:26px;margin-top:8px">${esc(f.name)}</h2><p class="mut">Latest posts</p></div><div class="sec" style="padding-top:0"><div class="fil">${[['all','All'],['pri','Private'],['pro','Professional']].map(([k,l])=>`<button data-fil="${k}" aria-pressed="${fil===k}">${l}</button>`).join('')}</div></div><div class="sec" style="padding-top:0">${L.map(p=>`<article class="card post">${body(p)}${shareBox(p)}${hideBtn(p)}</article>`).join('')||'<div class="card post"><p>No post now.</p></div>'}</div>${lockNote.replace('LOCK',ic('lock'))}</main>`+nav();markSeen(L);return h},
 people:()=>{const F=friends(),L=F.filter(f=>pf==='all'||[pf,'both'].includes(tagOf(f.id)));return bar('My people')+`<main>${asks().length?`<div class="sec"><h2>Wants to connect with you</h2>${asks().map(f=>`<div class="card post"><div class="row">${av(f)}<span><b>${esc(f.name)}</b></span>${accept===f.id?'':`<button class="sec2" data-cut="${esc(f.id)}">Decline</button><button class="sec2" style="background:var(--blue);color:#fff" data-ask="${esc(f.id)}">Accept</button>`}</div>${accept===f.id?`<p style="margin-top:10px">How do you know this person?</p>${marks('yes',f.id)}`:''}</div>`).join('')}</div>`:''}
 <div class="sec">${invite()}</div>
 <div class="sec" style="padding-top:4px">${F.length?`<div class="fil">${[['all','All'],['pri','Private'],['pro','Professional']].map(([k,l])=>`<button data-pf="${k}" aria-pressed="${pf===k}">${l}</button>`).join('')}</div>`:''}
@@ -371,7 +414,7 @@ ${re?'':`${kind==='photo'?`<div id="pv">${ed?edHtml():addPhoto()}</div>`:''}${ki
 <div class="hd" style="min-height:0"><h3>Valid till</h3><label style="min-height:26px">Others can share and keep<input type="checkbox" id="sh"${d.sh?' checked':''}></label></div><div class="vr${d.keep?' one':''}" style="margin-top:-4px"><input class="in" id="dt" type="datetime-local" aria-label="Valid till" value="${esc(d.end)}"${d.keep?' hidden':''}><label class="tick"><input type="checkbox" id="kp"${d.keep?' checked':''}>Until I remove it</label></div>`}
 <div class="hd"><h3>Who can see it? <span class="mut" id="cnt" style="font-weight:600">${d.to.length} of ${F.length}</span></h3><label>All<input type="checkbox" id="al"${d.to.length===F.length?' checked':''}></label></div>
 <div class="ps" role="group" aria-label="Who can see it?">${[...F].sort((a,b)=>d.to.includes(b.id)-d.to.includes(a.id)).map(f=>`<label>${av(f)}<span>${esc(f.name)}</span><input type="checkbox" class="wc" value="${esc(f.id)}"${d.to.includes(f.id)?' checked':''}></label>`).join('')}</div>
-<p class="err" id="er" aria-live="polite"></p></main><div class="foot pf"><button class="pri" id="snd" style="min-height:48px">${re?'Share':'Post'}</button></div>`},
+<p class="err" id="er" aria-live="polite"></p></main><div class="foot pf"><button class="pri" id="snd" style="min-height:48px"><span style="display:inline-flex;align-items:center;gap:8px">${ic('lock')}${re?'Share':'Post'}</span></button></div>`},
 mine:()=>{const full=postCount()>=MAXPOST,safe=c=>c.every(p=>p.seen),g={};mine.filter(live).forEach(p=>(g[p.pid]??=[]).push(p));const L=Object.values(g).sort((a,b)=>held?safe(b)-safe(a)||a[0].at-b[0].at:b[0].at-a[0].at);
 return bar('My old posts','home')+`<main>${full||held?`<div class="sec" style="padding-bottom:0"><div class="card" role="status" style="border:2px solid ${full?'#e2a33b':'var(--gr)'};background:${full?'#fff6e5':'#eaf8ec'}"><b>${!full?'Now you can post':held?'Please remove your old post first':`You have ${postCount()} posts now`}</b><p style="margin-top:4px">${!full?'':held?`You have ${postCount()} posts now. The limit is ${MAXPOST}.`:`The limit is ${MAXPOST}. Remove an old one before your next post.`}${held?' Your new post is safe here.':''}</p>${held?`${full?'':'<button class="pri" id="hgo" style="margin-top:10px">Continue my new post</button>'}<button id="hno" style="width:100%;margin-top:4px;color:var(--mut);font-weight:600">Cancel my new post</button>`:''}</div></div>`:''}${kept.length?`<div class="sec" style="padding-bottom:0"><button class="sec2" data-go="kept" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff">${ic('keep')}Kept posts (${kept.length})</button></div>`:''}<div class="sec" style="padding-top:4px">${L.map(c=>{const s=c.filter(p=>p.seen),n=x=>x.map(p=>friend(p.to)?.name||'Friend').join(', ');return`<article class="card post">${body(c[0])}<div style="margin-top:8px">${safe(c)?'<b style="color:#15703a">Everyone has seen this</b><br>':''}<b>Seen by ${s.length} of ${c.length}</b></div><div class="mut">${s.length?esc(n(s)):'Nobody has opened it yet'}</div>${s.length<c.length?`<div class="mut">Not yet: ${esc(n(c.filter(p=>!p.seen)))}</div>`:''}${sharedBy(c[0].pid)}<div style="display:flex;gap:8px;margin-top:10px"><button class="sec2" data-out="${esc(c[0].pid)}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px">${ic('share')}Share</button><button class="sec2" style="flex:1;color:#b42318;border-color:#b42318" data-del="${esc(c[0].pid)}">Remove post</button></div></article>`}).join('')||'<div class="card post"><p style="margin-bottom:12px">You have no post now.</p><button class="pri" data-kind="text">Write a post</button></div>'}</div></main>`+nav()},
 read:()=>{const p=rd&&findPost(rd.id);if(!p){scr='home';return V.home()}return bar(cleanName(p.f.n),'view')+`<main style="padding:0"><div id="rp" tabindex="0"><p role="status">Opening...</p></div></main><div class="rz"><button data-z="-1" aria-label="Smaller">&minus;</button><span id="rn"></span><button data-z="1" aria-label="Bigger">+</button></div>`},
@@ -395,11 +438,13 @@ async function markSeen(L){const n=L.filter(unseen);if(!n.length)return;n.forEac
 for(const p of n)F.updateDoc(D('posts',p.id),{seen:F.serverTimestamp()}).catch(e=>console.error(e))}
 function clean(L){L.filter(p=>!live(p)&&!killed.has(p.id)&&!(big(p.kind)&&p.by!==me.uid)).forEach(p=>{killed.add(p.id);if(big(p.kind)&&!killed.has(p.pid)){killed.add(p.pid);drop(entry(p))}F.deleteDoc(D('posts',p.id)).catch(()=>{})})}
 const ms=(t,x)=>t?.toMillis?t.toMillis():x;
-const toPost=d=>{const x=d.data({serverTimestamps:'estimate'});return{id:d.id,...x,sp:x.sp==='pro'?'pro':'pri',at:ms(x.at,Date.now()),end:ms(x.end,0)}};
+const toPost=d=>{const x=d.data({serverTimestamps:'estimate'}),p={id:d.id,...x,t:String(x.t||''),sp:x.sp==='pro'?'pro':'pri',at:ms(x.at,Date.now()),end:ms(x.end,0)};if(x.e){p.lk=true;p.wait=true;const o=opened.get(okey(p));if(o)putIn(p,o)}return p};
 
 async function begin(u){
   let was={};try{was=JSON.parse(mem.get('mp_me_'+u.uid)||'{}')}catch{}
   me={uid:u.uid,name:String(was.name||mem.get('mp_name')||u.displayName||'Friend').slice(0,40),photo:okPhoto(was.photo)};scr='home';draw();
+  if(pend){mem.set('mp_key_'+u.uid,pend);mem.set('mp_kok_'+u.uid,'1');mem.set('mp_ksv_'+u.uid,'1');pend=''}
+  if(LK?.uid!==u.uid)LK=null;lockLocal(u.uid);
   const c=F.collection(db,'posts'),err=e=>fail(e);
   // People and posts start loading at once; the saved name is checked at the same time.
   try{hid=new Set(JSON.parse(mem.get('mp_hid_'+u.uid)||'[]'))}catch{hid=new Set()}
@@ -408,13 +453,13 @@ async function begin(u){
   stops=[
     F.onSnapshot(F.query(c,F.where('o.by','==',u.uid)),s=>{copies=s.docs.map(toPost);refresh()},e=>console.warn(e)),
     F.onSnapshot(F.query(F.collection(db,'links'),F.where('u','array-contains',u.uid)),s=>{links=s.docs.map(d=>({id:d.id,...d.data()}));ready.links=true;warn='';ring();checkInvite();welcome();shareEp();refresh()},err),
-    F.onSnapshot(F.query(c,F.where('to','==',u.uid)),s=>{got=s.docs.map(toPost);if(!s.metadata?.fromCache&&hid.size){const h=new Set(got.map(p=>p.id));[...hid].forEach(x=>h.has(x)||hid.delete(x));saveHid()}inbox=got.filter(p=>!hid.has(p.id));if(ready.links)ring();clean(got);refresh()},err),
-    F.onSnapshot(F.query(c,F.where('by','==',u.uid)),s=>{mine=s.docs.map(toPost);if(!s.metadata?.fromCache){const h=new Set(mine.map(p=>p.pid)),K=myPics();const gone=K.filter(x=>!h.has(x.split('#')[0]));if(gone.length){gone.forEach(drop);mem.set('mp_ph_'+me.uid,JSON.stringify(K.filter(x=>h.has(x.split('#')[0]))))}}clean(mine);refresh()},err),
+    F.onSnapshot(F.query(c,F.where('to','==',u.uid)),s=>{got=s.docs.map(toPost);if(!s.metadata?.fromCache&&hid.size){const h=new Set(got.map(p=>p.id));[...hid].forEach(x=>h.has(x)||hid.delete(x));saveHid()}inbox=got.filter(p=>!hid.has(p.id));if(ready.links)ring();clean(got);openAll();refresh()},err),
+    F.onSnapshot(F.query(c,F.where('by','==',u.uid)),s=>{mine=s.docs.map(toPost);if(!s.metadata?.fromCache){const h=new Set(mine.map(p=>p.pid)),K=myPics();const gone=K.filter(x=>!h.has(x.split('#')[0]));if(gone.length){gone.forEach(drop);mem.set('mp_ph_'+me.uid,JSON.stringify(K.filter(x=>h.has(x.split('#')[0]))))}}clean(mine);openAll();refresh()},err),
     F.onSnapshot(D('settings',u.uid),s=>{tags=s.data()?.tags||{};refresh()},err)];
   slow=false;clearTimeout(slowT);slowT=setTimeout(()=>{if(me&&!ready.links){slow=true;refresh()}},8000);
   draw();
   try{const s=await F.getDoc(D('users',u.uid));if(me?.uid!==u.uid)return;if(s.exists()){me.name=s.data().name;me.photo=okPhoto(s.data().photo)}else await F.setDoc(D('users',u.uid),{name:me.name,photo:me.photo});keepMe()}catch(e){fail(e)}
-  if(!keyOk())makeKey().then(refresh).catch(e=>console.warn('secret code',e.code||e.message));
+  (keyOk()?Promise.resolve():makeKey().catch(e=>console.warn('secret code',e.code||e.message))).then(()=>me?.uid===u.uid&&startLock()).then(refresh).catch(e=>console.warn('lock',e.code||e.name,e.message));
   refresh()}
 // Someone used my personal invite: put them in the group I chose and tell me.
 async function welcome(){for(const l of links)if(l.ok&&l.i&&l.by!==me.uid&&!handled.has(l.i)&&!mem.get('mp_done_'+l.i)){handled.add(l.i);const p=P(l);
@@ -439,27 +484,42 @@ async function checkInvite(){if(mem.get('mp_code'))return checkCode();const c=me
   try{const s=await F.getDoc(D('users',c));if(s.exists()){guest={id:c,...s.data()};scr='join';refresh()}else{mem.set('mp_invite',null);toast('This invite link is not valid.')}}catch(e){console.error(e)}}
 const keepMe=()=>mem.set('mp_me_'+me.uid,JSON.stringify({name:me.name,photo:me.photo}));
 // My name and photo, in my own record and with each connected person.
-async function saveMe(name,photo){await F.setDoc(D('users',me.uid),{name,photo});me.name=name;me.photo=photo;keepMe();for(const l of links)if(l.ok||l.by===me.uid)await F.updateDoc(D('links',l.id),{['n.'+me.uid]:name,['p.'+me.uid]:photo})}
+async function saveMe(name,photo){await F.setDoc(D('users',me.uid),{name,photo},{merge:true});me.name=name;me.photo=photo;keepMe();for(const l of links)if(l.ok||l.by===me.uid)await F.updateDoc(D('links',l.id),{['n.'+me.uid]:name,['p.'+me.uid]:photo})}
 function smallPic(){const c=document.createElement('canvas');for(const [W,q] of [[176,.8],[160,.72],[144,.65],[120,.6],[96,.5]]){paint(c,W);const d=c.toDataURL('image/jpeg',q);if(d.length<=13000)return d}throw Error('too big')}
 const setTag=(id,t)=>{tags={...tags,[id]:t};return F.setDoc(D('settings',me.uid),{tags:{[id]:t}},{merge:true})};
 async function cut(id){await F.deleteDoc(D('links',linkId(me.uid,id)));
   for(const p of [...got.filter(p=>p.by===id),...mine.filter(p=>p.to===id)])await F.deleteDoc(D('posts',p.id)).catch(()=>{})}
+let newLock='';
 async function send(){keep();hush();const up=kind==='pdf'?doc:kind==='voice'?vo:null,parts=up?Math.ceil(up.b.length/PART):0;const t=re?re.p.t:draft.t.trim(),end=re?re.p.end:draft.keep?FOREVER:new Date(draft.end).getTime(),to=draft.to.filter(x=>friend(x)&&x!==re?.p.by);
   const er=kind==='photo'&&!ed&&!re?'Choose a photo first':rec?'Stop the recording first':kind==='pdf'&&!doc?'Choose a file first':kind==='voice'&&!vo?'Record your voice first':!big(kind)&&!t?'Write something first':!(end>Date.now()+3e4)?(re?'This post is ending now, so it cannot be shared':'Choose a future date and time'):!to.length?'Select at least one person':!navigator.onLine?'No internet. Your post is still here, try again when connected.':'';
   if(er){$('#er').textContent=er;return}
   if(postCount()>=MAXPOST){held={kind,draft,pic,ed,doc,vo,re};go('mine');toast('Please remove your old post first');return}
   const b=$('#snd');b.disabled=true;b.textContent='Posting...';
-  const pid=F.doc(F.collection(db,'posts')).id,data=x=>({pid,by:me.uid,to:x,t,kind,sp:draft.sp,at:F.serverTimestamp(),end:F.Timestamp.fromMillis(end),seen:null,...(up?{f:re?re.p.f:{n:up.n,s:up.b.length,c:parts,...(kind==='voice'?{l:vo.l,w:vo.w}:{})}}:{}),...(re?{o:{by:re.p.by,pid:re.p.pid,n:re.n}}:draft.sh?{sh:true}:{})});const ent=up?pid+'#'+parts:pid;
-  if(up)try{for(let i=0;i<parts;i++)await F.setDoc(D('files',pid+'_'+i),{by:me.uid,pid,d:F.Bytes.fromUint8Array(up.b.slice(i*PART,(i+1)*PART))})}catch(x){drop(ent);b.disabled=false;b.textContent='Post';fail(x);if($('#er'))$('#er').textContent=x.code==='permission-denied'?'Files are not allowed yet. Publish the new security rules.':'Could not send it. Please try again.';return}
-  if(kind==='photo')try{if(!re)pic=makePic();await F.setDoc(D('photos',pid),{by:me.uid,d:pic});pics.set(pid,pic)}catch(x){b.disabled=false;b.textContent='Post';fail(x);$('#er').textContent=x.code==='permission-denied'?'Photos are not allowed yet. Publish the new security rules.':'Could not send the photo. Please try again.';return}
+  const stop=(m,x)=>{b.disabled=false;b.textContent=re?'Share':'Post';if(x)fail(x);if($('#er'))$('#er').textContent=m},pid=F.doc(F.collection(db,'posts')).id;
+  // Lock everything on this phone first. Nothing readable goes to Firebase.
+  let ck,P,E={},go2=[];try{if(!LK?.ready)await startLock();if(!LK?.ready)throw Error('no lock');
+    const no=[],ch=[],old=pins();for(const x of to){const k=await pubOf(x);if(!k)no.push(friend(x).name);else{go2.push([x,k]);if(old[x]&&old[x]!==k)ch.push([x,k])}}
+    if(!go2.length){stop((no.length>1?'These people have':no[0]+' has')+' an old My Post. They must open the new version once. Then you can post to them.');return}
+    if(ch.length&&newLock!==ch.map(x=>x[1]).join()){newLock=ch.map(x=>x[1]).join();stop(ch.map(x=>friend(x[0]).name).join(', ')+' started My Post again on a phone, so the lock is new. If you are sure it is the same person, tap again.');return}
+    go2.forEach(([x,k])=>pin(x,k));newLock='';if(kind==='photo'&&!re)pic=makePic();
+    const raw=crypto.getRandomValues(new Uint8Array(32)),media=kind==='photo'?un64(pic.split(',')[1]):up?.b;ck=await aes(raw);
+    P=re?re.p.P:JSON.stringify({t,...(media?{m:await same64(media)}:{}),...(up?{n:up.n}:{}),...(kind==='voice'?{l:vo.l,w:vo.w}:{}),z:b64(crypto.getRandomValues(new Uint8Array(16)))});
+    const c=b64(await shut(ck,te.encode(P),'post|'+pid+'|'+me.uid)),h=await same64(te.encode(P)),mineK=b64(await shut(await pairKey(LK.pub,me.uid,me.uid,pid),raw,'key'));
+    for(const [x,k] of go2)E[x]={v:1,c,h,s:mineK,r:b64(await shut(await pairKey(k,me.uid,x,pid),raw,'key'))};
+    if(no.length)toast('Not sent to '+no.join(', ')+'. They must open the new version once.')}
+  catch(x){console.error(x);stop(x.code==='permission-denied'?'The lock is not allowed yet. Publish the new security rules.':'The lock is not ready. Please check your internet and try again.');return}
+  const all=to.length;to.splice(0,to.length,...go2.map(x=>x[0]));
+  const data=x=>({pid,by:me.uid,to:x,t:'',e:E[x],kind,sp:draft.sp,at:F.serverTimestamp(),end:F.Timestamp.fromMillis(end),seen:null,...(up?{f:{s:up.b.length,c:parts}}:{}),...(re?{o:{by:re.p.by,pid:re.p.pid,n:re.n}}:draft.sh?{sh:true}:{})});const ent=up?pid+'#'+parts:pid;
+  if(up)try{for(let i=0;i<parts;i++)await F.setDoc(D('files',pid+'_'+i),{by:me.uid,pid,d:F.Bytes.fromUint8Array(await shut(ck,up.b.slice(i*PART,(i+1)*PART),'file|'+pid+'|'+i+'|'+parts))})}catch(x){drop(ent);stop(x.code==='permission-denied'?'Files are not allowed yet. Publish the new security rules.':'Could not send it. Please try again.',x);return}
+  if(kind==='photo')try{await F.setDoc(D('photos',pid),{by:me.uid,d:'x1:'+b64(await shut(ck,un64(pic.split(',')[1]),'photo|'+pid))});pics.set(pid,pic)}catch(x){stop(x.code==='permission-denied'?'Photos are not allowed yet. Publish the new security rules.':'Could not send the photo. Please try again.',x);return}
   let ok=0,last;
   // Small batches, because the security rules check each connection.
   for(let i=0;i<to.length;i+=re?5:10){const g=to.slice(i,i+(re?5:10)),w=F.writeBatch(db);g.forEach(x=>w.set(D('posts',pid+'_'+x),data(x)));
     try{await w.commit();ok+=g.length}catch(e){last=e;for(const x of g)try{await F.setDoc(D('posts',pid+'_'+x),data(x));ok++}catch(e){last=e}}}
   if(big(kind)){if(ok)mem.set('mp_ph_'+me.uid,JSON.stringify([...myPics(),ent]));else drop(ent)}
-  if(!ok){b.disabled=false;b.textContent='Post';fail(last);$('#er').textContent=last?.code==='permission-denied'?re?'This post cannot be shared now. It may have been removed.':'Not allowed. The security rules may not be published yet.':'Could not post. Please try again.';return}
+  if(!ok){stop(last?.code==='permission-denied'?re?'This post cannot be shared now. It may have been removed.':'Not allowed. The security rules may not be published yet.':'Could not post. Please try again.',last);return}
   const ring=to.map(x=>friend(x)?.l.s?.[x]).filter(Boolean);if(ring.length)callHelper(ring).catch(e=>console.error(e));
-  draft=null;toast(ok<to.length?`Sent to ${ok} of ${to.length} people`:re?'Shared':'Posted');go('mine')}
+  draft=null;toast(ok<all?`Sent to ${ok} of ${all} people`:re?'Shared':'Posted');go('mine')}
 
 app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
 try{
@@ -502,8 +562,8 @@ else if(b.id==='anon'){const n=$('#nn').value.trim().slice(0,40);if(!n){$('#er')
   try{await A.signInAnonymously(auth)}catch(x){console.error(x);b.disabled=false;$('#er').textContent=['auth/admin-restricted-operation','auth/operation-not-allowed'].includes(x.code)?'Anonymous sign-in is not enabled in Firebase yet.':'Could not start. Please check your internet and try again.'}}
 else if(b.id==='bk1'){back1=true;history.pushState({s:'back'},'');draw();scrollTo(0,0);$('#kc').focus()}
 else if(b.id==='kin'){const k=cleanKey($('#kc').value);if(!k){$('#er').textContent='The code has 12 letters and numbers. Please check it.';return}b.disabled=true;b.textContent='Please wait...';
-  try{const [e,p]=await keyLogin(k),x=await A.signInWithEmailAndPassword(auth,e,p);mem.set('mp_key_'+x.user.uid,k);mem.set('mp_kok_'+x.user.uid,'1');mem.set('mp_ksv_'+x.user.uid,'1')}catch(x){console.warn(x);b.disabled=false;b.textContent='Get my account back';$('#er').textContent=x.code==='auth/network-request-failed'?'No internet. Please try again.':x.code==='auth/too-many-requests'?'Too many tries. Please wait some minutes and try again.':'This code is not correct. Please check it.'}}
-else if(b.id==='ksee'){b.disabled=true;let m='';try{await makeKey()}catch(x){console.warn(x);m=x.code==='auth/operation-not-allowed'?'Codes are not switched on in Firebase yet.':x.message.startsWith('code is')?'Your code is on the phone where you saved it.':'The code could not be made. Please check your internet and try again.'}b.disabled=false;seeKey=!m;if(scr!=='me')go('me');else draw();if(m)$('#ker').textContent=m;else $('#kshow').scrollIntoView({block:'center'})}
+  try{pend=k;const at=async f=>{const [e,p]=await f(k);return A.signInWithEmailAndPassword(auth,e,p)},x=await at(keyLogin2).catch(y=>{if(['auth/invalid-credential','auth/user-not-found','auth/wrong-password','auth/invalid-login-credentials'].includes(y.code))return at(keyLogin);throw y});mem.set('mp_key_'+x.user.uid,k);mem.set('mp_kok_'+x.user.uid,'1');mem.set('mp_ksv_'+x.user.uid,'1')}catch(x){pend='';console.warn(x);b.disabled=false;b.textContent='Get my account back';$('#er').textContent=x.code==='auth/network-request-failed'?'No internet. Please try again.':x.code==='auth/too-many-requests'?'Too many tries. Please wait some minutes and try again.':'This code is not correct. Please check it.'}}
+else if(b.id==='ksee'){b.disabled=true;let m='';try{await makeKey();startLock().catch(x=>console.warn(x))}catch(x){console.warn(x);m=x.code==='auth/operation-not-allowed'?'Codes are not switched on in Firebase yet.':x.message.startsWith('code is')?'Your code is on the phone where you saved it.':'The code could not be made. Please check your internet and try again.'}b.disabled=false;seeKey=!m;if(scr!=='me')go('me');else draw();if(m)$('#ker').textContent=m;else $('#kshow').scrollIntoView({block:'center'})}
 else if(b.id==='kcp'){try{await navigator.clipboard.writeText('My Post secret code: '+myKey());toast('Code copied. Keep it in a safe place.')}catch{toast('Please take a screenshot of the code.')}}
 else if(b.id==='ksv'){mem.set('mp_ksv_'+me.uid,'1');seeKey=false;draw();toast('Good. Your people are safe.')}
 else if(b.id==='kno'){mem.set('mp_kno',today());draw()}
