@@ -80,10 +80,18 @@ span.av.ini{flex:none;overflow:hidden}.row span.ini{width:46px;height:46px}.bar 
 .imp{border:0}::placeholder{color:#8f9aac;opacity:1}</style></head><body>
 <div id="app"><div class="wel"><div class="top"><h1>My Post<span>My People</span></h1><p>Share what is new with people who matter.</p></div><img src="group.jpg" alt="A family looking at a phone together"><p style="padding:24px;text-align:center" id="boot">Opening...</p></div></div><div id="toast" role="status"></div>
 <script>
-// Opening screen for a person who has already joined. A tap on a notification or an invite link goes straight in.
-(()=>{let on=0;try{on=localStorage.getItem('mp_in')&&!sessionStorage.getItem('mp_open')&&!location.search&&!location.hash;sessionStorage.setItem('mp_open','1')}catch{}
-if(!on)return;const b=document.createElement('button');b.id='sp';b.innerHTML='<span class="mid"><img src="people-512.png" width="512" height="512" alt=""><b>My Post</b><i>My People</i></span><span class="tap">Tap to open</span><span class="by"><b>App Designed and Developed By</b><img src="abode-card.jpg" width="744" height="322" alt="Abode Digital Technology, Making Life Easier. Ajay Raval, C.E.O, abodedigitaltech@gmail.com, India - 9860046593"><small>© 2026 Abode Digital Technology - All rights reserved.</small></span>';
-const a=document.getElementById('app');a.inert=true;b.onclick=()=>{b.remove();a.inert=false};document.body.append(b);b.focus({preventScroll:true})})();
+// Opening screen for a person who has already joined. It comes on every opening and every time the person comes back.
+// It does not come after the app's own camera, gallery or share, or after a tap on a notification or an invite link.
+(()=>{const H='<span class="mid"><img src="people-512.png" width="512" height="512" alt=""><b>My Post</b><i>My People</i></span><span class="tap">Tap to open</span><span class="by"><b>App Designed and Developed By</b><img src="abode-card.jpg" width="744" height="322" alt="Abode Digital Technology, Making Life Easier. Ajay Raval, C.E.O, abodedigitaltech@gmail.com, India - 9860046593"><small>© 2026 Abode Digital Technology - All rights reserved.</small></span>';
+let own=0,note=0,skip=false;const a=document.getElementById('app'),$1=()=>document.getElementById('sp'),shut=()=>{$1()?.remove();a.inert=false};
+const show=()=>{let on=0;try{on=localStorage.getItem('mp_in')}catch{}if(!on||$1())return;const b=document.createElement('button');b.id='sp';b.innerHTML=H;b.onclick=shut;a.inert=true;document.body.append(b);b.focus({preventScroll:true})};
+window.ownTrip=()=>{own=Date.now()};
+document.addEventListener('click',e=>{if(e.target.matches?.('input[type=file]'))ownTrip()},true);
+if(navigator.share){const s=navigator.share.bind(navigator);navigator.share=x=>{ownTrip();return s(x)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){skip=Date.now()-own<15000;own=0}else{if(!skip&&Date.now()-note>3000)show();skip=false}});
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='note'){note=Date.now();shut()}});
+const t=performance.getEntriesByType('navigation')[0]?.type;
+if(!location.search&&!location.hash&&(t!=='reload'||document.wasDiscarded))show()})();
 </script>
 <script type="module">
 const CONFIG={
@@ -321,7 +329,7 @@ async function shareIn(id){const p=postOf(id);if(!p?.sh||!p.P)return;const u=awa
 async function shareOut(id){const p=postOf(id);if(!p||(p.by!==me.uid&&!p.sh)||p.wait||p.bad)return;const t=(p.t+(p.by===me.uid?'':`\n\n${friend(p.by)?.name||'A friend'}, on My Post`)).trim();
   const fl=p.kind==='photo'?picFile(await getPic(p)):p.f?await getFile(p):null;
   if(fl&&!navigator.canShare?.({files:[fl]})){const u=URL.createObjectURL(fl),a=document.createElement('a');a.href=u;a.download=fl.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Saved in Downloads. Attach it from there in WhatsApp.');return}
-  if(!navigator.share){location.href='https://wa.me/?text='+encodeURIComponent(t);return}
+  if(!navigator.share){(ownTrip(),location.href='https://wa.me/?text='+encodeURIComponent(t));return}
   try{await navigator.share({...(fl?{files:[fl]}:{}),...(t?{text:t}:{})})}catch(e){if(e.name==='NotAllowedError')toast('Ready. Please tap Share again.');else if(e.name!=='AbortError')throw e}}
 // ---------- The lock (end-to-end) ----------
 // Each account has its own pair of keys (P-256). The private key stays on the phone. A copy goes to settings/{uid},
@@ -601,7 +609,7 @@ else if(b.id==='more'){sent=false;draw()}
 else if(d.ok){news.splice(+d.ok,1);mem.set('mp_news',JSON.stringify(news));draw()}
 else if(d.inv){invTag=d.inv;document.querySelectorAll('[data-inv]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
 else if(b.id==='nodead'){deadLink=false;draw()}
-else if(b.id==='wa'){b.disabled=true;const c=await newInvite();b.disabled=false;if(c){const h='https://wa.me/?text='+encodeURIComponent(say(c));sent=true;draw();location.href=h}}
+else if(b.id==='wa'){b.disabled=true;const c=await newInvite();b.disabled=false;if(c){const h='https://wa.me/?text='+encodeURIComponent(say(c));sent=true;draw();ownTrip();location.href=h}}
 else if(b.id==='install'){inst.prompt();inst=null;draw()}
 else if(b.id==='copy'){b.disabled=true;const c=await newInvite();b.disabled=false;if(c){try{await navigator.clipboard.writeText(say(c));toast('Link copied. Send it to one person.')}catch{$('#invt').textContent=say(c)}}}
 else if(b.id==='snd')await send();
