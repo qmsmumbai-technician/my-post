@@ -90,8 +90,12 @@ document.addEventListener('click',e=>{if(e.target.matches?.('input[type=file]'))
 if(navigator.share){const s=navigator.share.bind(navigator);navigator.share=x=>{ownTrip();return s(x)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){skip=Date.now()-own<15000;own=0}else{if(!skip&&Date.now()-note>3000)show();skip=false}});
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='note'){note=Date.now();shut()}});
-const t=performance.getEntriesByType('navigation')[0]?.type;
-if(!location.search&&!location.hash&&(t!=='reload'||document.wasDiscarded))show()})();
+// The phone can also bring the page back from its memory, without a normal opening.
+addEventListener('pageshow',e=>{if(e.persisted&&Date.now()-note>3000)show()});
+window.ownReload=()=>{try{sessionStorage.setItem('mp_re','1')}catch{}location.reload()};
+let mine=0;try{mine=sessionStorage.getItem('mp_re');sessionStorage.removeItem('mp_re')}catch{}
+const n=new URLSearchParams(location.search).has('n');if(n)history.replaceState(null,'',location.pathname);
+if(!mine&&!n&&!location.search&&!location.hash)show()})();
 </script>
 <script type="module">
 const CONFIG={
@@ -123,7 +127,7 @@ try{
   try{db=F.initializeFirestore(fb,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch{db=F.getFirestore(fb)}
 }catch(e){
   $('#boot').innerHTML='Could not connect. Please check your internet.<br><br><button class="pri" id="again">Try again</button>';
-  $('#again').onclick=()=>location.reload();throw e}
+  $('#again').onclick=()=>ownReload();throw e}
 
 const IC={home:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',ppl:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 0 1 0 8M22 21c0-4-2-6-4-6.500"/>',plus:'<path d="M12 5v14M5 12h14"/>',list:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',back:'<path d="M20 12H4m7-7-7 7 7 7"/>',text:'<path d="m4 20 1-5L16 4l4 4L9 19z"/>',clip:'<path d="m21 11-9 9a5.500 5.500 0 0 1-8-8l9-9a3.700 3.700 0 0 1 5.300 5.300l-9 9a1.800 1.800 0 0 1-2.600-2.600l8-8"/>',next:'<path d="M5 12h14M13 6l6 6-6 6"/>',pdf:'<path d="M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h7"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.500" r="3.500"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 18 6-5 4 3 3-3 4 4"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',safe:'<path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/>',voice:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',keep:'<path d="M6 3h12v18l-6-4-6 4z"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.700 10.500 6.600-4M8.700 13.500l6.600 4"/>',imp:'<path d="M12 3 2 20h20zM12 10v4M12 17v.01"/>',bell:'<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',bag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>'};
 const ic=(n,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true"${c?` style="color:${c}"`:''}>${IC[n]}</svg>`;
@@ -560,7 +564,7 @@ else if(d.keep){b.disabled=true;try{await keepPost(d.keep)}finally{b.disabled=fa
 else if(b.id==='hgo'){const h=held;held=null;kind=h.kind;go('make');({draft,pic,ed,doc,vo,re}=h);draw()}
 else if(b.id==='newa'){newAcc=true;history.pushState({s:'name'},'');draw();scrollTo(0,0);$('#nn').focus()}
 else if(b.id==='nback')history.back();
-else if(b.id==='again')location.reload();
+else if(b.id==='again')ownReload();
 else if(b.id==='hno'){held=null;draw()}
 else if(d.hide){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to confirm';setTimeout(()=>{b.dataset.sure='';b.textContent='Remove from my phone'},4000);return}
   hush();const p=inbox.find(x=>x.id===d.hide);hid.add(d.hide);saveHid();inbox=got.filter(x=>!hid.has(x.id));if(p&&!isKept(p.pid)){pics.delete(p.pid);files.delete(p.pid)}const y=scrollY;draw();scrollTo(0,y);toast('Removed from your phone')}
@@ -615,7 +619,7 @@ else if(b.id==='copy'){b.disabled=true;const c=await newInvite();b.disabled=fals
 else if(b.id==='snd')await send();
 else if(b.id==='svn'){const n=$('#nm').value.trim().slice(0,40);if(!n){$('#er').textContent='Type your name first';return}b.disabled=true;
   await saveMe(n,me.photo);toast('Name saved');go('home')}
-else if(b.id==='out'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=keyOk()?'Did you save your code? Tap again to sign out':'You will lose all your people. Tap again';return}b.disabled=true;if(auth.currentUser?.isAnonymous)await store('readwrite',o=>{kept.forEach(k=>o.delete(k.id))}).catch(()=>{});if(ep)await pushOff();mem.set('mp_push',null);mem.set('mp_name',null);stops.forEach(f=>f());await A.signOut(auth);mem.set('mp_news',null);try{await F.terminate(db);await F.clearIndexedDbPersistence(db)}catch{}location.reload()}
+else if(b.id==='out'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=keyOk()?'Did you save your code? Tap again to sign out':'You will lose all your people. Tap again';return}b.disabled=true;if(auth.currentUser?.isAnonymous)await store('readwrite',o=>{kept.forEach(k=>o.delete(k.id))}).catch(()=>{});if(ep)await pushOff();mem.set('mp_push',null);mem.set('mp_name',null);stops.forEach(f=>f());await A.signOut(auth);mem.set('mp_news',null);try{await F.terminate(db);await F.clearIndexedDbPersistence(db)}catch{}ownReload()}
 }catch(x){b.disabled=false;fail(x)}});
 app.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.tag){setTag(t.dataset.tag,t.value).then(()=>toast('Label saved')).catch(fail);t.blur()}
@@ -636,5 +640,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;refresh()})
 // Hide posts the moment their time ends.
 let had='';setInterval(()=>{if(!me)return;const k=[...inbox,...mine].filter(live).length+'';if(k!==had){had=k;clean(inbox);clean(mine);refresh()}},15000);
 A.onAuthStateChanged(auth,u=>{if(u){newAcc=back1=false;try{localStorage.setItem('mp_in','1')}catch{}begin(u)}else{try{localStorage.removeItem('mp_in')}catch{}$('#sp')?.click();me=null;draw()}});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
+// A new upload is taken by itself when the person comes back, but never while something is being written.
+let had=!!navigator.serviceWorker.controller,fresh1=false;const take=()=>{if(fresh1&&$('#sp')&&(!me||(scr==='home'&&!$('#q')?.value&&!draft?.t&&!pic&&!doc&&!vo&&!rec)))location.reload()};
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)fresh1=true;had=true;take()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){take();navigator.serviceWorker.getRegistration().then(g=>g?.update()).catch(()=>{})}})};
 </script></body></html>
