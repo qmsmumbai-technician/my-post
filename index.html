@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="description" content="Share what is new with people who matter.">
 <meta name="theme-color" content="#000000">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="people-192.png"><link rel="apple-touch-icon" href="people-192.png">
 <meta name="apple-mobile-web-app-title" content="My Post - My People"><meta property="og:title" content="My Post - My People"><meta property="og:description" content="Share what is new with people who matter.">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -55,6 +55,7 @@ textarea,.in{width:100%;border:1.5px solid #3f4957;border-radius:12px;background
 .wel{background:#000;min-height:100dvh;display:flex;flex-direction:column}.wel .top{background:#000;text-align:center;padding:10px 12px 8px}.wel h1{font-size:32px;line-height:1.05;font-weight:800;margin:0}.wel h1 span{display:block;font-size:21px;font-weight:600;line-height:1.2;color:var(--lk)}.wel .top p{font-size:15.5px;line-height:1.3;margin-top:2px}.fam{width:100%;display:block;flex:1 1 auto;height:110px;min-height:110px;max-height:52vw;object-fit:cover;object-position:50% 45%}
 .wel ol{list-style:none;margin:0;padding:8px 20px 4px;display:grid;gap:3px}.wel li{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15.5px;line-height:1.3;letter-spacing:-.1px}.wel li svg{color:var(--lk);width:21px;height:21px}
 .wf{padding:8px 20px 14px;display:grid;gap:4px}.wf .err{min-height:0;text-align:center}.wf .err:empty{display:none}.wf .pri{min-height:46px}.wf .mut{font-size:12.5px;line-height:1.3;margin-top:4px}.wf .lab{margin:0 0 3px;font-size:15px;line-height:1.3}.wl{width:100%;min-height:36px;color:var(--lk);font-weight:600;font-size:15px}
+#sp{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column;width:100%;text-align:center;padding:0;border-radius:0;color:#fff;overflow:auto}#sp .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px 0}#sp .mid img{width:min(46vw,24vh);height:auto;border-radius:22%;margin-bottom:12px}#sp .mid b{font-size:32px;font-weight:800;line-height:1.1}#sp .mid i{font-style:normal;font-size:21px;font-weight:600;color:var(--lk)}#sp .tap{font-size:18px;font-weight:700;background:var(--blue);border-radius:26px;padding:11px 0;margin:0 20px 16px}#sp .by{margin:0;display:block;width:100%}
 .by{margin-top:auto;padding:8px 0;text-align:center;border-top:1px solid var(--line);background:#000;line-height:1.3}.by b{font-size:14px;font-weight:600;display:block}.by img{width:100%;height:auto;display:block}.by small{display:block;font-size:12px}
 .sp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sp button{display:flex;align-items:center;gap:8px;text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--box);padding:8px 10px;min-height:62px;line-height:1.2}.sp b{display:block;font-size:17px}.sp small{font-size:13px;color:var(--mut)}
 .sp [data-sp=pri] svg{color:#4ade80}.sp [data-sp=pro] svg{color:var(--lk)}.sp [data-sp=pri][aria-pressed=true]{border-color:var(--gr);background:#0d2b17}.sp [data-sp=pro][aria-pressed=true]{border-color:var(--blue);background:var(--sky)}
@@ -78,6 +79,12 @@ span.av.ini{flex:none;overflow:hidden}.row span.ini{width:46px;height:46px}.bar 
 [hidden]{display:none!important}button:disabled{opacity:.55}
 .imp{border:0}::placeholder{color:#8f9aac;opacity:1}</style></head><body>
 <div id="app"><div class="wel"><div class="top"><h1>My Post<span>My People</span></h1><p>Share what is new with people who matter.</p></div><img src="group.jpg" alt="A family looking at a phone together"><p style="padding:24px;text-align:center" id="boot">Opening...</p></div></div><div id="toast" role="status"></div>
+<script>
+// Opening screen for a person who has already joined. A tap on a notification or an invite link goes straight in.
+(()=>{let on=0;try{on=localStorage.getItem('mp_in')&&!sessionStorage.getItem('mp_open')&&!location.search&&!location.hash;sessionStorage.setItem('mp_open','1')}catch{}
+if(!on)return;const b=document.createElement('button');b.id='sp';b.innerHTML='<span class="mid"><img src="people-512.png" width="512" height="512" alt=""><b>My Post</b><i>My People</i></span><span class="tap">Tap to open</span><span class="by"><b>App Designed and Developed By</b><img src="abode-card.jpg" width="744" height="322" alt="Abode Digital Technology, Making Life Easier. Ajay Raval, C.E.O, abodedigitaltech@gmail.com, India - 9860046593"><small>© 2026 Abode Digital Technology - All rights reserved.</small></span>';
+const a=document.getElementById('app');a.inert=true;b.onclick=()=>{b.remove();a.inert=false};document.body.append(b);b.focus({preventScroll:true})})();
+</script>
 <script type="module">
 const CONFIG={
   apiKey:"AIzaSyBUaIMYIMJ959kyAR6nXSE0Md-yZaHv7Fc",
@@ -620,6 +627,6 @@ app.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.classL
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;refresh()});
 // Hide posts the moment their time ends.
 let had='';setInterval(()=>{if(!me)return;const k=[...inbox,...mine].filter(live).length+'';if(k!==had){had=k;clean(inbox);clean(mine);refresh()}},15000);
-A.onAuthStateChanged(auth,u=>{if(u){newAcc=back1=false;begin(u)}else{me=null;draw()}});
+A.onAuthStateChanged(auth,u=>{if(u){newAcc=back1=false;try{localStorage.setItem('mp_in','1')}catch{}begin(u)}else{try{localStorage.removeItem('mp_in')}catch{}$('#sp')?.click();me=null;draw()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
