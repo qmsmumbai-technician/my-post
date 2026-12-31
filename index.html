@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>My Post - My People</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hpiDjBAZy/7iQZNeiCmUJHbPhfdxEc5Z8yTVg+g3d9o=' 'sha256-8xosOvVC7I473OcjTSaElGdKSEfzmy9OZ0Kja1r78Zs=' 'wasm-unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; media-src blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://my-post-alert.abodedigitaltech.workers.dev; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin"><title>My Post - My People</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="description" content="Share what is new with people who matter.">
 <meta name="theme-color" content="#000000">
@@ -82,6 +84,7 @@ span.av.ini{flex:none;overflow:hidden}.row span.ini{width:46px;height:46px}.bar 
 .imp{border:0}::placeholder{color:#8f9aac;opacity:1}</style></head><body>
 <div id="app"><div class="wel"><div class="top"><h1>My Post<span>My People</span></h1><p>Share what is new with people who matter.</p></div><img src="group.jpg" alt="A family looking at a phone together"><p style="padding:24px;text-align:center" id="boot">Opening...</p></div></div><div id="toast" role="status"></div>
 <script>
+if(top!==self){document.documentElement.style.display='none';throw Error('framed')}
 // Opening screen for a person who has already joined. It comes on every opening and every time the person comes back.
 // It does not come after the app's own camera, gallery or share, or after a tap on a notification or an invite link.
 (()=>{const H='<span class="mid"><img src="mypost-512.png" width="512" height="512" alt=""><b>My Post</b><i>My People</i></span><span class="tap">Tap to open</span><span class="by"><b>App Designed and Developed By</b><img src="abode-card.jpg" width="744" height="322" alt="Abode Digital Technology, Making Life Easier. Ajay Raval, C.E.O, abodedigitaltech@gmail.com, India - 9860046593"><small>© 2026 Abode Digital Technology - All rights reserved.</small></span>';
@@ -125,7 +128,7 @@ const HOME=location.origin+location.pathname.replace(/index\.html$/,'');
 let A,F,auth,db;
 try{
   const [a,b,c]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]);
-  A=b;F=c;const fb=a.initializeApp(CONFIG);auth=A.getAuth(fb);
+  A=b;F=c;const fb=a.initializeApp(CONFIG);auth=A.initializeAuth(fb,{persistence:[A.indexedDBLocalPersistence,A.browserLocalPersistence]});
   try{db=F.initializeFirestore(fb,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch{db=F.getFirestore(fb)}
 }catch(e){
   $('#boot').innerHTML='Could not connect. Please check your internet.<br><br><button class="pri" id="again">Try again</button>';
@@ -325,12 +328,12 @@ const WHY=[['child','Child safety'],['sex','Sexual or nude content'],['threat','
 let rp=null,blocked={};
 const isBlocked=id=>Object.prototype.hasOwnProperty.call(blocked,id);
 async function block(id,name){await F.setDoc(D('settings',me.uid),{blocked:{[id]:String(name).slice(0,40)}},{merge:true});blocked={...blocked,[id]:name};await cut(id)}
-async function sendReport(){const p=rp.p,id=F.doc(F.collection(db,'reports')).id;let u=null;
+async function sendReport(){const p=rp.p,id=me.uid+'_'+(p?p.pid:rp.id);let u=null;
   if(p&&!p.bad&&!p.wait){if(p.kind==='photo')u=un64((await getPic(p)).split(',')[1]);else if(p.f)u=await getFile(p)}
   if(u&&!(u instanceof Uint8Array))u=new Uint8Array(u.arrayBuffer?await u.arrayBuffer():u);
   const n=u?Math.ceil(u.length/PART):0;
-  await F.setDoc(D('reports',id),{by:me.uid,bn:me.name,who:rp.id,wn:rp.name,why:rp.why,note:rp.note.slice(0,300),pid:p?p.pid:'',h:p?.e?.h||'',P:p?.P||p?.t||'',kind:p?p.kind:'',c:n,at:F.serverTimestamp()});
-  for(let i=0;i<n;i++)await F.setDoc(D('reportparts',id+'_'+i),{by:me.uid,r:id,d:F.Bytes.fromUint8Array(u.slice(i*PART,(i+1)*PART))});
+  if(rp.made==null){await F.setDoc(D('reports',id),{by:me.uid,bn:me.name,who:rp.id,wn:rp.name,why:rp.why,note:rp.note.slice(0,300),pid:p?p.pid:'',h:p?.e?.h||'',P:p?.P||p?.t||'',kind:p?p.kind:'',c:n,at:F.serverTimestamp()});rp.made=0}
+  for(let i=rp.made;i<n;i++){await F.setDoc(D('reportparts',id+'_'+i),{by:me.uid,r:id,d:F.Bytes.fromUint8Array(u.slice(i*PART,(i+1)*PART))});rp.made=i+1}
   F.getDoc(D('admin','alert')).then(s=>{const e=s.data()?.ep;if(e)return callHelper([e])}).catch(e=>console.warn(e))}
 const findPost=id=>[...inbox,...mine].find(p=>p.pid===id)||kept.find(p=>p.pid===id);
 // Sharing. Others can share only when the writer allows it, and only one step further.
@@ -711,7 +714,7 @@ else if(d.hq){hq=hq===+d.hq?-1:+d.hq;const y=scrollY;draw();scrollTo(0,y)}
 else if(b.id==='agok'){if(!$('#agr').checked){$('#er').textContent='Please tick the box to continue';return}mem.set('mp_ok','1');draw();scrollTo(0,0)}
 else if(d.rep||d.repw){const p=d.rep&&inbox.find(x=>x.id===d.rep),id=p?p.by:d.repw;hush();rp={id,name:friend(id)?.name||'This person',p:p||null,why:'',note:'',blk:false,from:'view'};go('rep')}
 else if(b.id==='rsend'){rp.note=$('#rnote').value.trim();rp.blk=$('#rblk').checked;if(!rp.why){$('#er').textContent='Please choose a reason';return}b.disabled=true;b.textContent='Sending...';
-  try{await sendReport()}catch(x){console.error(x);b.disabled=false;b.textContent='Send report';$('#er').textContent=x.code==='permission-denied'?'Reports are not allowed yet. Publish the new security rules.':'Could not send the report. Please check your internet and try again.';return}
+  try{await sendReport()}catch(x){console.error(x);b.disabled=false;b.textContent='Send report';$('#er').textContent=x.code==='permission-denied'?'You have already reported this. We will check it.':'Could not send the report. Please check your internet and try again.';return}
   const w=rp;rp=null;let ok=true;if(w.blk)try{await block(w.id,w.name)}catch(x){console.error(x);ok=false}
   go('home');toast(!ok?'Report sent, but the block did not work. Please block again.':w.blk?'Report sent. '+w.name+' is blocked.':'Report sent. We will check it.')}
 else if(d.blk){if(b.dataset.sure!=='1'){b.dataset.sure='1';const o=b.textContent;b.textContent='Tap again to block';setTimeout(()=>{b.dataset.sure='';b.textContent=o},4000);return}b.disabled=true;const n=friend(d.blk)?.name||'Friend';try{await block(d.blk,n)}catch(x){console.error(x);b.disabled=false;toast(x.code==='permission-denied'?'Block is not allowed yet. Publish the new security rules.':'Could not block. Please try again.');return}go('home');toast(n+' is blocked')}
